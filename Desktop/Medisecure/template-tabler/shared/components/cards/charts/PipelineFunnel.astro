@@ -1,0 +1,34 @@
+---
+import Progress from '@ui/Progress.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import { formatNumber } from '@shared/lib/string-format'
+import crmDashboard from '@data/crm-dashboard.json'
+
+const funnel = crmDashboard.pipeline_funnel
+---
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <CardTitle>{funnel.title}</CardTitle>
+      <CardSubtitle as="div">{funnel.period}</CardSubtitle>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="space-y-3">
+      {funnel.items.map((item) => <div>
+        <div class="row g-2 mb-2">
+          <div class="col">{item.label}</div>
+          <div class="col-auto text-secondary">{formatNumber(item.count)} deals</div>
+          <div class="col-auto fw-medium text-end text-nowrap">{item.amount}</div>
+        </div>
+        <Progress size="sm" value={item.progress} color={item.color} aria-label={`${item.label} deals`} />
+      </div>)}
+    </div>
+    <div class="row mt-3">
+      <div class="col text-secondary">{funnel.conversion_label}</div>
+      <div class="col-auto fw-medium">{funnel.conversion_value}</div>
+    </div>
+  </div>
+</div>
