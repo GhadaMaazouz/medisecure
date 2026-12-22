@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ specialite.nom }} - Medisecure{% endblock %}
+
+{% block body %}
+<div class="container-tight py-4">
+    <div class="card">
+        <div class="card-body">
+            <h2 class="card-title">{{ specialite.nom }}</h2>
+            <p class="text-secondary">{{ specialite.description|default('Aucune description') }}</p>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <a href="{{ path('app_specialite_index') }}">Retour à la liste</a>
+            <a href="{{ path('app_specialite_edit', {id: specialite.id}) }}" class="btn btn-primary">Modifier</a>
+            {{ include('specialite/_delete_form.html.twig') }}
+        </div>
+    </div>
+</div>
+{% endblock %}

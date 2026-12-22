@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - Medisecure{% endblock %}
+
+{% block body %}
+<div class="container-xl py-4">
+    <h1>Tableau de bord</h1>
+
+    <div class="btn-list mb-3">
+        <a class="btn" href="{{ path('app_specialite_index') }}">Spécialités</a>
+        <a class="btn" href="{{ path('app_service_index') }}">Services</a>
+        <a class="btn" href="{{ path('app_creneau_index') }}">Créneaux</a>
+        <a class="btn" href="{{ path('app_rendez_vous_index') }}">Rendez-vous</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        {% for nom, valeur in stats %}
+            <div class="col-6 col-md">
+                <div class="card"><div class="card-body">
+                    <div class="text-secondary">{{ nom }}</div>
+                    <div class="h1 mb-0">{{ valeur }}</div>
+                </div></div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3 class="card-title">Patients</h3></div>
+        <table class="table card-table">
+            {% for p in patients %}
+                <tr><td>{{ p.email }}</td></tr>
+            {% else %}
+                <tr><td>Aucun patient</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ service.nom }} - Medisecure{% endblock %}
+
+{% block body %}
+<div class="container-tight py-4">
+    <div class="card">
+        <div class="card-body">
+            <h2 class="card-title">{{ service.nom }}</h2>
+
+            {% if service.image %}
+                <img src="{{ asset('uploads/services/' ~ service.image) }}" alt="{{ service.nom }}" class="img-fluid rounded mb-3">
+            {% endif %}
+
+            <p class="text-secondary">{{ service.description }}</p>
+            <p><strong>Spécialité :</strong> {{ service.specialite.nom }}</p>
+            <p><strong>Prix :</strong> {{ service.prix }} DT</p>
+            <p><strong>Durée :</strong> {{ service.duree }} min</p>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <a href="{{ path('app_service_index') }}">Retour à la liste</a>
+            <a href="{{ path('app_service_edit', {id: service.id}) }}" class="btn btn-primary">Modifier</a>
+            {{ include('service/_delete_form.html.twig') }}
+        </div>
+    </div>
+</div>
+{% endblock %}

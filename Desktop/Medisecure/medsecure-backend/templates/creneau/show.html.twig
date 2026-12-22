@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créneau - Medisecure{% endblock %}
+
+{% block body %}
+<div class="container-tight py-4">
+    <div class="card">
+        <div class="card-body">
+            <h2 class="card-title">Détail du créneau</h2>
+            <p><strong>Médecin :</strong> {{ creneau.medecin }}</p>
+            <p><strong>Début :</strong> {{ creneau.debut|date('d/m/Y H:i') }}</p>
+            <p><strong>Fin :</strong> {{ creneau.fin|date('d/m/Y H:i') }}</p>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <a href="{{ path('app_creneau_index') }}">Retour à la liste</a>
+            <a href="{{ path('app_creneau_edit', {id: creneau.id}) }}" class="btn btn-primary">Modifier</a>
+            {{ include('creneau/_delete_form.html.twig') }}
+        </div>
+    </div>
+</div>
+{% endblock %}

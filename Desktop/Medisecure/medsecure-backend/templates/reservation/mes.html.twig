@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes rendez-vous - Medisecure{% endblock %}
+
+{% block body %}
+<div class="container-xl py-4">
+    <h1>Mes rendez-vous</h1>
+    <a href="{{ path('app_services') }}">Voir les services</a>
+
+    <div class="card mt-3">
+        <table class="table card-table">
+            {% for r in liste %}
+                <tr>
+                    <td>{{ r.service.nom }}</td>
+                    <td>{{ r.creneau.debut|date('d/m/Y H:i') }}</td>
+                    <td>{{ r.statut }}</td>
+                    <td>
+                        {% if r.statut != 'annulé' %}
+                            <form method="post" action="{{ path('app_annuler_rdv', {id: r.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ r.id) }}">
+                                <button class="btn btn-sm btn-outline-danger">Annuler</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td>Aucun rendez-vous</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}

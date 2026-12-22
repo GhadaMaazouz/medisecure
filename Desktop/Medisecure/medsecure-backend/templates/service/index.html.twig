@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Services - Medisecure{% endblock %}
+
+{% block body %}
+<div class="container-xl py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">Services</h1>
+        <a href="{{ path('app_service_new') }}" class="btn btn-primary">Ajouter</a>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr><th>Image</th><th>Nom</th><th>Spécialité</th><th>Prix</th><th>Durée</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                {% for service in services %}
+                    <tr>
+                        <td>
+                            {% if service.image %}
+                                <img src="{{ asset('uploads/services/' ~ service.image) }}" alt="{{ service.nom }}" width="60">
+                            {% endif %}
+                        </td>
+                        <td>{{ service.nom }}</td>
+                        <td>{{ service.specialite.nom }}</td>
+                        <td>{{ service.prix }} DT</td>
+                        <td>{{ service.duree }} min</td>
+                        <td>
+                            <a href="{{ path('app_service_show', {id: service.id}) }}" class="btn btn-sm">Voir</a>
+                            <a href="{{ path('app_service_edit', {id: service.id}) }}" class="btn btn-sm btn-primary">Modifier</a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center text-secondary">Aucun service</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

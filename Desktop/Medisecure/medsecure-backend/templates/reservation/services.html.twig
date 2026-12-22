@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nos services - Medisecure{% endblock %}
+
+{% block body %}
+<div class="container-xl py-4">
+    <h1>Nos services</h1>
+{% for message in app.flashes('success') %}
+    <div class="alert alert-success">{{ message }}</div>
+{% endfor %}
+    <form method="get" class="row g-2 my-3">
+        <div class="col-md">
+            <input class="form-control" name="q" value="{{ q }}" placeholder="Rechercher un service">
+        </div>
+        <div class="col-md">
+            <select class="form-select" name="specialite">
+                <option value="">Toutes les spécialités</option>
+                {% for s in specialites %}
+                    <option value="{{ s.id }}" {{ s.id == choix ? 'selected' }}>{{ s.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto"><button class="btn btn-primary">Filtrer</button></div>
+    </form>
+
+    <div class="row g-3">
+    {% for service in services %}
+        <div class="col-md-4">
+            <div class="card"><div class="card-body">
+                {% if service.image %}
+                    <img src="{{ asset('uploads/services/' ~ service.image) }}" alt="{{ service.nom }}" class="img-fluid mb-2">
+                {% endif %}
+                <h3>{{ service.nom }}</h3>
+                <p>{{ service.prix }} DT - {{ service.duree }} min</p>
+                <a href="{{ path('app_reserver', {id: service.id}) }}" class="btn btn-primary">Réserver</a>
+            </div></div>
+        </div>
+    {% else %}
+        <p>Aucun service trouvé.</p>
+    {% endfor %}
+    </div>
+</div>
+{% endblock %}
