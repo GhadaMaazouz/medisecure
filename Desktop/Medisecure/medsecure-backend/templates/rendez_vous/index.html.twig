@@ -1,37 +1,268 @@
+
 {% extends 'base.html.twig' %}
 
-{% block title %}Rendez-vous - Medisecure{% endblock %}
+{% block title %}Gestion des rendez-vous - Medisecure{% endblock %}
 
 {% block body %}
+
+{% set attente = 0 %}
+{% set confirmes = 0 %}
+{% set annules = 0 %}
+
+{% for rendez_vou in rendez_vouses %}
+    {% if rendez_vou.statut == 'en attente' %}
+        {% set attente = attente + 1 %}
+    {% elseif rendez_vou.statut == 'confirmé' %}
+        {% set confirmes = confirmes + 1 %}
+    {% elseif rendez_vou.statut == 'annulé' %}
+        {% set annules = annules + 1 %}
+    {% endif %}
+{% endfor %}
+
 <div class="container-xl py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="mb-0">Rendez-vous</h1>
-        <a href="{{ path('app_rendez_vous_new') }}" class="btn btn-primary">Ajouter</a>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">Gestion des rendez-vous</h1>
+            <p class="text-secondary mb-0">
+                Consultez et gérez les rendez-vous des patients.
+            </p>
+        </div>
+
+        <a href="{{ path('app_rendez_vous_new') }}" class="btn btn-primary">
+            <i class="ti ti-plus me-1"></i>
+            Ajouter un rendez-vous
+        </a>
     </div>
+
+    {# Statistiques #}
+    <div class="row row-cards mb-4">
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="subheader">Résultats affichés</div>
+                    <div class="h1 mb-0">{{ rendez_vouses|length }}</div>
+                    <div class="text-secondary mt-2">Selon les filtres actifs</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="subheader">En attente</div>
+                    <div class="h1 text-warning mb-0">{{ attente }}</div>
+                    <div class="text-secondary mt-2">À traiter</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="subheader">Confirmés</div>
+                    <div class="h1 text-success mb-0">{{ confirmes }}</div>
+                    <div class="text-secondary mt-2">Rendez-vous validés</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="subheader">Annulés</div>
+                    <div class="h1 text-danger mb-0">{{ annules }}</div>
+                    <div class="text-secondary mt-2">Rendez-vous annulés</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    {# Recherche et filtres #}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="ti ti-filter me-2"></i>
+                Recherche et filtres
+            </h3>
+        </div>
+
+        <div class="card-body">
+            <form method="get" action="{{ path('app_rendez_vous_index') }}">
+                <div class="row g-3">
+
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Email du patient</label>
+                        <input
+                            type="text"
+                            name="email"
+                            class="form-control"
+                            placeholder="Rechercher un patient..."
+                            value="{{ filtres.email ?? '' }}"
+                        >
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Statut</label>
+                        <select name="statut" class="form-select">
+                            <option value="">Tous les statuts</option>
+                            <option value="en attente" {% if filtres.statut == 'en attente' %}selected{% endif %}>
+                                En attente
+                            </option>
+                            <option value="confirmé" {% if filtres.statut == 'confirmé' %}selected{% endif %}>
+                                Confirmé
+                            </option>
+                            <option value="annulé" {% if filtres.statut == 'annulé' %}selected{% endif %}>
+                                Annulé
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Service</label>
+                        <select name="service" class="form-select">
+                            <option value="">Tous les services</option>
+                            {% for service in services %}
+                                <option
+                                    value="{{ service.id }}"
+                                   {% if filtres.service is not empty and filtres.service == service.id ~ '' %}selected{% endif %}
+                                >
+                                    {{ service.nom }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Date du rendez-vous</label>
+                        <input
+                            type="date"
+                            name="date"
+                            class="form-control"
+                            value="{{ filtres.date ?? '' }}"
+                        >
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <a href="{{ path('app_rendez_vous_index') }}"
+                       class="btn btn-outline-secondary">
+                        <i class="ti ti-refresh me-1"></i>
+                        Réinitialiser
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-search me-1"></i>
+                        Rechercher
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {# Tableau des rendez-vous #}
     <div class="card">
+
+        <div class="card-header">
+            <h3 class="card-title">Liste des rendez-vous</h3>
+            <div class="ms-auto text-secondary">
+                {{ rendez_vouses|length }} résultat(s)
+            </div>
+        </div>
+
         <div class="table-responsive">
-            <table class="table table-vcenter card-table">
+            <table class="table table-vcenter card-table table-hover">
+
                 <thead>
-                    <tr><th>Patient</th><th>Service</th><th>Créneau</th><th>Statut</th><th>Actions</th></tr>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Service</th>
+                        <th>Médecin</th>
+                        <th>Date</th>
+                        <th>Horaire</th>
+                        <th>Statut</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
                 </thead>
+
                 <tbody>
                 {% for rendez_vou in rendez_vouses %}
                     <tr>
-                        <td>{{ rendez_vou.patient.email }}</td>
-                        <td>{{ rendez_vou.service.nom }}</td>
-                        <td>{{ rendez_vou.creneau.debut|date('d/m/Y H:i') }}</td>
-                        <td>{{ rendez_vou.statut }}</td>
                         <td>
-                            <a href="{{ path('app_rendez_vous_show', {id: rendez_vou.id}) }}" class="btn btn-sm">Voir</a>
-                            <a href="{{ path('app_rendez_vous_edit', {id: rendez_vou.id}) }}" class="btn btn-sm btn-primary">Modifier</a>
+                            <div class="d-flex align-items-center">
+                                <span class="avatar avatar-sm me-2">
+                                    <i class="ti ti-user"></i>
+                                </span>
+                                <div>
+                                    <div class="fw-bold">
+                                        {{ rendez_vou.patient.email }}
+                                    </div>
+                                    <div class="text-secondary small">
+                                        Patient #{{ rendez_vou.patient.id }}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>{{ rendez_vou.service.nom }}</td>
+                        <td>{{ rendez_vou.creneau.medecin }}</td>
+
+                        <td>
+                            {{ rendez_vou.creneau.debut|date('d/m/Y') }}
+                        </td>
+
+                        <td>
+                            {{ rendez_vou.creneau.debut|date('H:i') }}
+                            -
+                            {{ rendez_vou.creneau.fin|date('H:i') }}
+                        </td>
+
+                        <td>
+                            {% if rendez_vou.statut == 'confirmé' %}
+                                <span class="badge bg-success-lt">Confirmé</span>
+                            {% elseif rendez_vou.statut == 'annulé' %}
+                                <span class="badge bg-danger-lt">Annulé</span>
+                            {% else %}
+                                <span class="badge bg-warning-lt">En attente</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end">
+                            <div class="btn-list justify-content-end">
+                                <a href="{{ path('app_rendez_vous_show', {id: rendez_vou.id}) }}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    <i class="ti ti-eye"></i> Voir
+                                </a>
+
+                                <a href="{{ path('app_rendez_vous_edit', {id: rendez_vou.id}) }}"
+                                   class="btn btn-sm btn-primary">
+                                    <i class="ti ti-edit"></i> Modifier
+                                </a>
+                            </div>
                         </td>
                     </tr>
+
                 {% else %}
-                    <tr><td colspan="5" class="text-center text-secondary">Aucun rendez-vous</td></tr>
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <i class="ti ti-calendar-off text-secondary"
+                               style="font-size: 3rem;"></i>
+                            <h3 class="mt-3">Aucun rendez-vous trouvé</h3>
+                            <p class="text-secondary">
+                                Essayez de modifier vos critères de recherche.
+                            </p>
+                        </td>
+                    </tr>
                 {% endfor %}
                 </tbody>
+
             </table>
         </div>
     </div>
+
 </div>
+
 {% endblock %}

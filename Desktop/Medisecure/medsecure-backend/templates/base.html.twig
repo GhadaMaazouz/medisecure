@@ -19,6 +19,7 @@
                     <a class="btn" href="{{ path('app_services') }}">Services</a>
                     {% if app.user %}
                         <a class="btn" href="{{ path('app_mes_rdv') }}">Mes rendez-vous</a>
+                        <a class="btn" href="{{ path('app_compte') }}">Mon compte</a>
                         {% if is_granted('ROLE_ADMIN') %}
                             <a class="btn" href="{{ path('app_admin') }}">Administration</a>
                         {% endif %}

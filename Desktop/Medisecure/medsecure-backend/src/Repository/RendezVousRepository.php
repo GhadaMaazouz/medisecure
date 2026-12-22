@@ -6,9 +6,6 @@ use App\Entity\RendezVous;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
-/**
- * @extends ServiceEntityRepository<RendezVous>
- */
 class RendezVousRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -16,28 +13,47 @@ class RendezVousRepository extends ServiceEntityRepository
         parent::__construct($registry, RendezVous::class);
     }
 
-    //    /**
-    //     * @return RendezVous[] Returns an array of RendezVous objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('r')
-    //            ->andWhere('r.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('r.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    public function rechercher(
+        ?string $email = null,
+        ?string $statut = null,
+        ?int $serviceId = null,
+        ?string $date = null
+    ): array {
+        $qb = $this->createQueryBuilder('r')
+            ->leftJoin('r.patient', 'p')
+            ->leftJoin('r.service', 's')
+            ->leftJoin('r.creneau', 'c')
+            ->addSelect('p', 's', 'c')
+            ->orderBy('c.debut', 'DESC');
 
-    //    public function findOneBySomeField($value): ?RendezVous
-    //    {
-    //        return $this->createQueryBuilder('r')
-    //            ->andWhere('r.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+        if ($email !== null && trim($email) !== '') {
+            $qb->andWhere('LOWER(p.email) LIKE :email')
+                ->setParameter('email', '%' . mb_strtolower(trim($email)) . '%');
+        }
+
+        if ($statut !== null && $statut !== '') {
+            $qb->andWhere('r.statut = :statut')
+                ->setParameter('statut', $statut);
+        }
+
+        if ($serviceId !== null) {
+            $qb->andWhere('s.id = :serviceId')
+                ->setParameter('serviceId', $serviceId);
+        }
+
+        if ($date !== null && $date !== '') {
+            $dateDebut = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+
+            if ($dateDebut !== false) {
+                $dateFin = $dateDebut->modify('+1 day');
+
+                $qb->andWhere('c.debut >= :dateDebut')
+                    ->andWhere('c.debut < :dateFin')
+                    ->setParameter('dateDebut', $dateDebut)
+                    ->setParameter('dateFin', $dateFin);
+            }
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }

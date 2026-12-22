@@ -1,18 +1,77 @@
+
 {% extends 'base.html.twig' %}
 
 {% block title %}Modifier le service - Medisecure{% endblock %}
 
 {% block body %}
-<div class="container-tight py-4">
-    <div class="card">
-        <div class="card-body">
-            <h2 class="card-title">Modifier le service</h2>
-            {{ include('service/_form.html.twig', {button_label: 'Mettre à jour'}) }}
-        </div>
-        <div class="card-footer d-flex justify-content-between align-items-center">
-            <a href="{{ path('app_service_index') }}">Retour à la liste</a>
-            {{ include('service/_delete_form.html.twig') }}
+
+<div class="container-xl py-4">
+
+    {# En-tête #}
+    <div class="mb-4">
+        <a href="{{ path('app_service_index') }}"
+           class="text-muted text-decoration-none">
+            <i class="ti ti-arrow-left"></i>
+            Retour aux services
+        </a>
+
+        <h1 class="mt-3 mb-1">Modifier le service</h1>
+
+        <p class="text-muted">
+            Modifiez les informations du service médical.
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card">
+
+                <div class="card-header">
+                    <h3 class="card-title">
+                        {{ service.nom }}
+                    </h3>
+                </div>
+
+                <div class="card-body">
+
+                    {# Image actuelle #}
+                    {% if service.image %}
+                        <div class="mb-4">
+                            <label class="form-label">Image actuelle</label>
+                            <div>
+                                <img
+                                    src="{{ asset('uploads/services/' ~ service.image) }}"
+                                    alt="{{ service.nom }}"
+                                    style="max-width:250px; max-height:180px; object-fit:cover; border-radius:8px;"
+                                >
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {# Formulaire #}
+                    {{ include('service/_form.html.twig', {
+                        button_label: 'Mettre à jour'
+                    }) }}
+
+                </div>
+
+                <div class="card-footer d-flex justify-content-between align-items-center">
+
+                    <a href="{{ path('app_service_index') }}"
+                       class="btn btn-outline-secondary">
+                        Annuler
+                    </a>
+
+                    {{ include('service/_delete_form.html.twig') }}
+
+                </div>
+
+            </div>
+
         </div>
     </div>
+
 </div>
+
 {% endblock %}

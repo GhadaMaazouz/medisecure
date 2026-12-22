@@ -1,24 +1,170 @@
+
 {% extends 'base.html.twig' %}
 
-{% block title %}Rendez-vous - Medisecure{% endblock %}
+{% block title %}Détail du rendez-vous - Medisecure{% endblock %}
 
 {% block body %}
-<div class="container-tight py-4">
-    <div class="card">
-        <div class="card-body">
-            <h2 class="card-title">Détail du rendez-vous</h2>
-            <p><strong>Patient :</strong> {{ rendez_vou.patient.email }}</p>
-            <p><strong>Service :</strong> {{ rendez_vou.service.nom }}</p>
-            <p><strong>Médecin :</strong> {{ rendez_vou.creneau.medecin }}</p>
-            <p><strong>Créneau :</strong> {{ rendez_vou.creneau.debut|date('d/m/Y H:i') }}</p>
-            <p><strong>Statut :</strong> {{ rendez_vou.statut }}</p>
-            <p><strong>Motif :</strong> {{ rendez_vou.motif|default('Aucun') }}</p>
-        </div>
-        <div class="card-footer d-flex justify-content-between align-items-center">
-            <a href="{{ path('app_rendez_vous_index') }}">Retour à la liste</a>
-            <a href="{{ path('app_rendez_vous_edit', {id: rendez_vou.id}) }}" class="btn btn-primary">Modifier</a>
-            {{ include('rendez_vous/_delete_form.html.twig') }}
+
+<div class="container-xl py-4">
+
+    {# En-tête #}
+    <div class="mb-4">
+        <a href="{{ path('app_rendez_vous_index') }}"
+           class="text-secondary text-decoration-none">
+            <i class="ti ti-arrow-left me-1"></i>
+            Retour aux rendez-vous
+        </a>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div>
+                <h1 class="h2 mb-1">Détail du rendez-vous</h1>
+                <p class="text-secondary mb-0">
+                    Rendez-vous numéro #{{ rendez_vou.id }}
+                </p>
+            </div>
+
+            {% if rendez_vou.statut == 'confirmé' %}
+                <span class="badge bg-success-lt p-2">Confirmé</span>
+            {% elseif rendez_vou.statut == 'annulé' %}
+                <span class="badge bg-danger-lt p-2">Annulé</span>
+            {% else %}
+                <span class="badge bg-warning-lt p-2">En attente</span>
+            {% endif %}
         </div>
     </div>
+
+    <div class="row row-cards">
+
+        {# Informations principales #}
+        <div class="col-lg-8">
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="ti ti-user me-2"></i>
+                        Informations du patient
+                    </h3>
+                </div>
+
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="text-secondary small">Adresse e-mail</div>
+                            <div class="fw-bold">{{ rendez_vou.patient.email }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <div class="text-secondary small">Identifiant patient</div>
+                            <div class="fw-bold">#{{ rendez_vou.patient.id }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="ti ti-stethoscope me-2"></i>
+                        Informations médicales
+                    </h3>
+                </div>
+
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="text-secondary small">Service médical</div>
+                            <div class="fw-bold">{{ rendez_vou.service.nom }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <div class="text-secondary small">Médecin</div>
+                            <div class="fw-bold">{{ rendez_vou.creneau.medecin }}</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-2">
+                        <div class="text-secondary small">Motif du rendez-vous</div>
+                        <div class="mt-1">
+                            {{ rendez_vou.motif|default('Aucun motif renseigné') }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="ti ti-calendar-event me-2"></i>
+                        Informations du créneau
+                    </h3>
+                </div>
+
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="text-secondary small">Date</div>
+                            <div class="fw-bold">
+                                {{ rendez_vou.creneau.debut|date('d/m/Y') }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <div class="text-secondary small">Heure de début</div>
+                            <div class="fw-bold">
+                                {{ rendez_vou.creneau.debut|date('H:i') }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <div class="text-secondary small">Heure de fin</div>
+                            <div class="fw-bold">
+                                {{ rendez_vou.creneau.fin|date('H:i') }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        {# Actions #}
+        <div class="col-lg-4">
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Actions</h3>
+                </div>
+
+                <div class="card-body">
+                    <a href="{{ path('app_rendez_vous_edit', {id: rendez_vou.id}) }}"
+                       class="btn btn-primary w-100 mb-3">
+                        <i class="ti ti-edit me-1"></i>
+                        Modifier le rendez-vous
+                    </a>
+
+                    <a href="{{ path('app_rendez_vous_index') }}"
+                       class="btn btn-outline-secondary w-100 mb-3">
+                        <i class="ti ti-list me-1"></i>
+                        Retour à la liste
+                    </a>
+
+                    <hr>
+
+                    <div class="mb-2">
+                        <div class="fw-bold text-danger">Zone de suppression</div>
+                        <p class="text-secondary small">
+                            Supprimer définitivement ce rendez-vous.
+                        </p>
+                    </div>
+
+                    {{ include('rendez_vous/_delete_form.html.twig') }}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
+
 {% endblock %}

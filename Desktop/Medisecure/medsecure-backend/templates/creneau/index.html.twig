@@ -1,37 +1,156 @@
+
 {% extends 'base.html.twig' %}
 
-{% block title %}Créneaux - Medisecure{% endblock %}
+{% block title %}Planning des créneaux - Medisecure{% endblock %}
 
 {% block body %}
+
 <div class="container-xl py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="mb-0">Créneaux</h1>
-        <a href="{{ path('app_creneau_new') }}" class="btn btn-primary">Ajouter</a>
+
+    {# En-tête #}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">Planning des créneaux</h1>
+            <p class="text-muted mb-0">
+                Consultez et gérez les disponibilités des médecins.
+            </p>
+        </div>
+
+        <a href="{{ path('app_creneau_new') }}" class="btn btn-primary">
+            <i class="ti ti-plus"></i>
+            Ajouter un créneau
+        </a>
     </div>
 
+    {# Statistiques #}
+    <div class="row row-cards mb-4">
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="text-muted">Total des créneaux</div>
+                    <div class="h1 mb-0">{{ creneaus|length }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="text-muted">Médecins concernés</div>
+                    <div class="h1 mb-0">
+                        {{ creneaus|map(c => c.medecin)|unique|length }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="text-muted">Créneaux à venir</div>
+                    <div class="h1 mb-0">
+                        {{ creneaus|filter(c => c.debut > date())|length }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    {# Tableau #}
     <div class="card">
+
+        <div class="card-header">
+            <h3 class="card-title">Liste des disponibilités</h3>
+        </div>
+
         <div class="table-responsive">
             <table class="table table-vcenter card-table">
+
                 <thead>
-                    <tr><th>Médecin</th><th>Début</th><th>Fin</th><th>Actions</th></tr>
+                    <tr>
+                        <th>Médecin</th>
+                        <th>Date</th>
+                        <th>Début</th>
+                        <th>Fin</th>
+                        <th>Durée</th>
+                        <th>Actions</th>
+                    </tr>
                 </thead>
+
                 <tbody>
+
                 {% for creneau in creneaus %}
                     <tr>
-                        <td>{{ creneau.medecin }}</td>
-                        <td>{{ creneau.debut|date('d/m/Y H:i') }}</td>
-                        <td>{{ creneau.fin|date('d/m/Y H:i') }}</td>
+
                         <td>
-                            <a href="{{ path('app_creneau_show', {id: creneau.id}) }}" class="btn btn-sm">Voir</a>
-                            <a href="{{ path('app_creneau_edit', {id: creneau.id}) }}" class="btn btn-sm btn-primary">Modifier</a>
+                            <strong>{{ creneau.medecin }}</strong>
+                        </td>
+
+                        <td>
+                            {{ creneau.debut|date('d/m/Y') }}
+                        </td>
+
+                        <td>
+                            <span class="badge bg-success-lt text-success">
+                                {{ creneau.debut|date('H:i') }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="badge bg-primary-lt text-primary">
+                                {{ creneau.fin|date('H:i') }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ ((creneau.fin.timestamp - creneau.debut.timestamp) / 60)|round }} min
+                        </td>
+
+                        <td>
+                            <a href="{{ path('app_creneau_show', {id: creneau.id}) }}"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="ti ti-eye"></i>
+                                Voir
+                            </a>
+
+                            <a href="{{ path('app_creneau_edit', {id: creneau.id}) }}"
+                               class="btn btn-sm btn-primary">
+                                <i class="ti ti-edit"></i>
+                                Modifier
+                            </a>
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <i class="ti ti-calendar-off text-muted"
+                               style="font-size: 40px;"></i>
+
+                            <h3 class="mt-3">Aucun créneau disponible</h3>
+
+                            <p class="text-muted">
+                                Ajoutez un créneau pour commencer à organiser les disponibilités.
+                            </p>
+
+                            <a href="{{ path('app_creneau_new') }}"
+                               class="btn btn-primary">
+                                Ajouter un créneau
+                            </a>
                         </td>
                     </tr>
-                {% else %}
-                    <tr><td colspan="4" class="text-center text-secondary">Aucun créneau</td></tr>
+
                 {% endfor %}
+
                 </tbody>
             </table>
         </div>
     </div>
+
 </div>
+
 {% endblock %}

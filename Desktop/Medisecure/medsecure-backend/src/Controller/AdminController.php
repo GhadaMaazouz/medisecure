@@ -32,4 +32,25 @@ class AdminController extends AbstractController
             'patients' => $patients,
         ]);
     }
+   #[Route('/admin/patient/{id}', name: 'app_admin_patient', methods: ['GET'])]
+public function patient(User $patient, EntityManagerInterface $em): Response
+{
+    $liste = $em->getRepository(RendezVous::class)->findBy(
+        ['patient' => $patient],
+        ['id' => 'DESC']
+    );
+
+    $stats = [
+        'total' => count($liste),
+        'confirmes' => count(array_filter($liste, fn($r) => $r->getStatut() === 'confirmé')),
+        'annules' => count(array_filter($liste, fn($r) => $r->getStatut() === 'annulé')),
+        'attente' => count(array_filter($liste, fn($r) => $r->getStatut() === 'en attente')),
+    ];
+
+    return $this->render('admin/patient.html.twig', [
+        'patient' => $patient,
+        'liste' => $liste,
+        'stats' => $stats,
+    ]);
+}
 }

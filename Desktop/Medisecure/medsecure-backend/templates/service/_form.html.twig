@@ -1,4 +1,133 @@
+
 {{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
+
+<div class="row">
+
+    {# Nom #}
+    <div class="col-12 mb-3">
+        {{ form_label(form.nom, 'Nom du service', {
+            label_attr: {class: 'form-label'}
+        }) }}
+        {{ form_widget(form.nom, {
+            attr: {
+                class: 'form-control',
+                placeholder: 'Exemple : Consultation cardiologue'
+            }
+        }) }}
+        {{ form_errors(form.nom) }}
+    </div>
+
+    {# Description #}
+    <div class="col-12 mb-3">
+        {{ form_label(form.description, 'Description', {
+            label_attr: {class: 'form-label'}
+        }) }}
+        {{ form_widget(form.description, {
+            attr: {
+                class: 'form-control',
+                rows: 4,
+                placeholder: 'Décrivez le service médical...'
+            }
+        }) }}
+        {{ form_errors(form.description) }}
+    </div>
+
+    {# Spécialité #}
+    <div class="col-md-12 mb-3">
+        {{ form_label(form.specialite, 'Spécialité médicale', {
+            label_attr: {class: 'form-label'}
+        }) }}
+        {{ form_widget(form.specialite, {
+            attr: {class: 'form-select'}
+        }) }}
+        {{ form_errors(form.specialite) }}
+    </div>
+
+    {# Prix #}
+    <div class="col-md-6 mb-3">
+        {{ form_label(form.prix, 'Prix (DT)', {
+            label_attr: {class: 'form-label'}
+        }) }}
+        {{ form_widget(form.prix, {
+            attr: {
+                class: 'form-control',
+                placeholder: '65.00'
+            }
+        }) }}
+        {{ form_errors(form.prix) }}
+    </div>
+
+    {# Durée #}
+    <div class="col-md-6 mb-3">
+        {{ form_label(form.duree, 'Durée (minutes)', {
+            label_attr: {class: 'form-label'}
+        }) }}
+        {{ form_widget(form.duree, {
+            attr: {
+                class: 'form-control',
+                placeholder: '30'
+            }
+        }) }}
+        {{ form_errors(form.duree) }}
+    </div>
+
+    {# Image #}
+    <div class="col-12 mb-4">
+        {{ form_label(form.imageFile, 'Image du service', {
+            label_attr: {class: 'form-label'}
+        }) }}
+
+        {{ form_widget(form.imageFile, {
+            attr: {
+                class: 'form-control',
+                accept: 'image/jpeg,image/png,image/webp',
+                onchange: 'previewServiceImage(event)'
+            }
+        }) }}
+
+        <small class="form-hint">
+            Formats acceptés : JPG, PNG et WebP. Taille maximale : 2 Mo.
+        </small>
+
+        {{ form_errors(form.imageFile) }}
+
+        <div class="mt-3">
+            <img id="image-preview"
+                 src=""
+                 alt="Aperçu de l'image"
+                 style="display:none; max-width:250px; max-height:180px; object-fit:cover; border-radius:8px;">
+        </div>
+    </div>
+
+</div>
+
+<div class="border-top pt-3 d-flex justify-content-between">
+
+    <a href="{{ path('app_service_index') }}"
+       class="btn btn-outline-secondary">
+        Annuler
+    </a>
+
+    <button type="submit" class="btn btn-primary">
+        <i class="ti ti-device-floppy"></i>
+        {{ button_label|default('Enregistrer le service') }}
+    </button>
+
+</div>
+
 {{ form_end(form) }}
+
+<script>
+function previewServiceImage(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById('image-preview');
+
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = 'block';
+    } else {
+        preview.src = '';
+        preview.style.display = 'none';
+    }
+}
+</script>

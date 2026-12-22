@@ -1,4 +1,86 @@
+
 {{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="ti ti-calendar-plus me-2"></i>
+            Informations du rendez-vous
+        </h3>
+    </div>
+
+    <div class="card-body">
+
+        {% if form.patient is defined %}
+            <div class="mb-3">
+                {{ form_label(form.patient, 'Patient', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.patient, {'attr': {'class': 'form-select'}}) }}
+                {{ form_errors(form.patient) }}
+            </div>
+        {% endif %}
+
+        {% if form.service is defined %}
+            <div class="mb-3">
+                {{ form_label(form.service, 'Service médical', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.service, {'attr': {'class': 'form-select'}}) }}
+                {{ form_errors(form.service) }}
+            </div>
+        {% endif %}
+
+        {% if form.creneau is defined %}
+            <div class="mb-3">
+                {{ form_label(form.creneau, 'Créneau disponible', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.creneau, {'attr': {'class': 'form-select'}}) }}
+                {{ form_errors(form.creneau) }}
+            </div>
+        {% endif %}
+
+        {% if form.statut is defined %}
+            <div class="mb-3">
+                {{ form_label(form.statut, 'Statut', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.statut, {'attr': {'class': 'form-select'}}) }}
+                {{ form_errors(form.statut) }}
+            </div>
+        {% endif %}
+
+        {% if form.motif is defined %}
+            <div class="mb-3">
+                {{ form_label(form.motif, 'Motif du rendez-vous', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.motif, {'attr': {
+                    'class': 'form-control',
+                    'rows': 4,
+                    'placeholder': 'Décrivez le motif du rendez-vous...'
+                }}) }}
+                {{ form_errors(form.motif) }}
+            </div>
+        {% endif %}
+
+        {# Affiche les éventuels autres champs du formulaire #}
+        {% for child in form %}
+            {% if child.vars.name != '_token'
+                and child.vars.name != 'patient'
+                and child.vars.name != 'service'
+                and child.vars.name != 'creneau'
+                and child.vars.name != 'statut'
+                and child.vars.name != 'motif' %}
+                <div class="mb-3">
+                    {{ form_row(child) }}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+    </div>
+
+    <div class="card-footer d-flex justify-content-between">
+        <a href="{{ path('app_rendez_vous_index') }}" class="btn btn-outline-secondary">
+            Annuler
+        </a>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="ti ti-device-floppy me-1"></i>
+            {{ button_label|default('Enregistrer le rendez-vous') }}
+        </button>
+    </div>
+</div>
+
 {{ form_end(form) }}

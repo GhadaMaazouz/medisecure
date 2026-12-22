@@ -1,13 +1,37 @@
+
 {% extends 'base.html.twig' %}
 
 {% block title %}Nouveau rendez-vous - Medisecure{% endblock %}
 
 {% block body %}
-<div class="container-tight py-4">
-    <div class="card"><div class="card-body">
-        <h2 class="card-title">Nouveau rendez-vous</h2>
-        {{ include('rendez_vous/_form.html.twig', {button_label: 'Enregistrer'}) }}
-        <a href="{{ path('app_rendez_vous_index') }}" class="d-inline-block mt-3">Retour à la liste</a>
-    </div></div>
+
+<div class="container-xl py-4">
+
+    <div class="mb-4">
+        <a href="{{ path('app_rendez_vous_index') }}"
+           class="text-secondary text-decoration-none">
+            <i class="ti ti-arrow-left me-1"></i>
+            Retour aux rendez-vous
+        </a>
+
+        <div class="mt-3">
+            <h1 class="h2 mb-1">Nouveau rendez-vous</h1>
+            <p class="text-secondary">
+                Remplissez les informations pour enregistrer un rendez-vous.
+            </p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            {{ include('rendez_vous/_form.html.twig', {
+                button_label: 'Créer le rendez-vous'
+            }) }}
+
+        </div>
+    </div>
+
 </div>
+
 {% endblock %}

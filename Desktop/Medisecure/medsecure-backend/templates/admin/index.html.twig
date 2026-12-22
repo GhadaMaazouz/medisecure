@@ -28,7 +28,7 @@
         <div class="card-header"><h3 class="card-title">Patients</h3></div>
         <table class="table card-table">
             {% for p in patients %}
-                <tr><td>{{ p.email }}</td></tr>
+                <tr><td><a href="{{ path('app_admin_patient', {id: p.id}) }}">{{ p.email }}</a></td></tr>
             {% else %}
                 <tr><td>Aucun patient</td></tr>
             {% endfor %}
