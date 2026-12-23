@@ -1,4 +1,8 @@
 .vscode/
+# Environment files
+/.env
+/.env.*
+!/.env.example
 ###> symfony/framework-bundle ###
 /.env.local
 /.env.local.php
