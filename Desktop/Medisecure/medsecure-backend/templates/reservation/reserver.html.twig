@@ -1,15 +1,73 @@
-{% extends 'base.html.twig' %}
+{% extends 'front_base.html.twig' %}
 
-{% block title %}Réserver - Medisecure{% endblock %}
+{% block title %}Réserver un rendez-vous - Medisecure{% endblock %}
 
 {% block body %}
-<div class="container-tight py-4">
-    <div class="card"><div class="card-body">
-        <h2>Réserver : {{ service.nom }}</h2>
-        {{ form_start(form) }}
-            {{ form_widget(form) }}
-            <button class="btn btn-primary mt-3">Confirmer</button>
-        {{ form_end(form) }}
-    </div></div>
-</div>
+<section class="medisecure-page-hero pb-4">
+    <div class="container">
+        <a href="{{ path('app_services') }}" class="text-decoration-none text-600 small d-inline-flex align-items-center mb-2">
+            <i class="fas fa-arrow-left me-2"></i>Retour aux services
+        </a>
+        <h1 class="fw-bold text-secondary mb-1">Réserver un rendez-vous</h1>
+        <p class="text-600 mb-0">Complétez les informations ci-dessous pour confirmer votre créneau.</p>
+    </div>
+</section>
+
+<section class="py-4 pb-7">
+    <div class="container">
+        <div class="row justify-content-center align-items-center g-5">
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <img src="{{ asset('livedoc/assets/img/gallery/appointment.png') }}" alt="Réserver un rendez-vous" class="img-fluid">
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card medisecure-card bg-white">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-primary-soft mb-4">
+                            <div class="medisecure-brand-icon flex-shrink-0">
+                                <i class="fas fa-stethoscope"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold text-secondary fs-1">{{ service.nom }}</div>
+                                <div class="small text-600">
+                                    {{ service.specialite.nom }} &bull; <strong>{{ service.prix }} DT</strong> &bull; {{ service.duree }} min
+                                </div>
+                            </div>
+                        </div>
+
+                        {{ form_start(form) }}
+                            <div class="mb-4">
+                                {{ form_label(form.creneau, null, {'label_attr': {'class': 'form-label fw-semibold text-secondary'}}) }}
+                                {{ form_widget(form.creneau, {'attr': {'class': 'form-select'}}) }}
+                                {{ form_errors(form.creneau) }}
+                            </div>
+
+                            <div class="mb-4">
+                                {{ form_label(form.motif, null, {'label_attr': {'class': 'form-label fw-semibold text-secondary'}}) }}
+                                {{ form_widget(form.motif, {
+                                    'attr': {
+                                        'class': 'form-control form-livedoc-control',
+                                        'rows': 4,
+                                        'maxlength': 1000,
+                                        'placeholder': 'Décrivez brièvement le motif de votre consultation...'
+                                    }
+                                }) }}
+                                {{ form_errors(form.motif) }}
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-between gap-2 pt-2">
+                                <a href="{{ path('app_services') }}" class="btn btn-outline-secondary rounded-pill px-4">
+                                    Retour
+                                </a>
+                                <button type="submit" class="btn btn-primary rounded-pill px-4">
+                                    <i class="fas fa-calendar-check me-2"></i>Confirmer le rendez-vous
+                                </button>
+                            </div>
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

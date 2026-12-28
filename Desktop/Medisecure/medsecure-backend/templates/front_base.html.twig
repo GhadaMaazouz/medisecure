@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Medisecure - Votre santé, notre priorité{% endblock %}</title>
+
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('livedoc/assets/img/favicons/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('livedoc/assets/img/favicons/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('livedoc/assets/img/favicons/favicon-16x16.png') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('livedoc/assets/img/favicons/favicon.ico') }}">
+    <meta name="theme-color" content="#ffffff">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,400&display=swap" rel="stylesheet">
+
+    {% block stylesheets %}
+        <link href="{{ asset('livedoc/assets/css/theme.min.css') }}" rel="stylesheet">
+        <link href="{{ asset('livedoc/assets/css/medisecure.css') }}" rel="stylesheet">
+    {% endblock %}
+</head>
+<body>
+    {% set current_route = app.request.attributes.get('_route') %}
+    {% set is_home = current_route == 'app_home' %}
+
+    <main class="main main-wrapper" id="top">
+        {# Navbar #}
+        <nav class="navbar navbar-expand-lg navbar-light fixed-top py-3 d-block {{ is_home ? '' : 'navbar-inner-bg' }}" data-navbar-on-scroll="data-navbar-on-scroll">
+            <div class="container">
+                <a class="navbar-brand medisecure-brand text-decoration-none" href="{{ path('app_home') }}">
+                    <span class="medisecure-brand-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </span>
+                    <span>Medi<span class="text-primary">secure</span></span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Ouvrir le menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse border-top border-lg-0 mt-3 mt-lg-0 pt-2 pt-lg-0" id="navbarSupportedContent">
+                    <ul class="navbar-nav ms-auto pt-2 pt-lg-0 font-base align-items-lg-center">
+                        <li class="nav-item px-2">
+                            <a class="nav-link {{ is_home ? 'active fw-bold text-primary' : '' }}" href="{{ path('app_home') }}">Accueil</a>
+                        </li>
+                        <li class="nav-item px-2">
+                            <a class="nav-link" href="{{ is_home ? '#specialites' : path('app_home') ~ '#specialites' }}">Spécialités</a>
+                        </li>
+                        <li class="nav-item px-2">
+                            <a class="nav-link {{ current_route in ['app_services', 'app_reserver'] ? 'active fw-bold text-primary' : '' }}" href="{{ path('app_services') }}">Services</a>
+                        </li>
+                        <li class="nav-item px-2">
+                            <a class="nav-link" href="{{ is_home ? '#about' : path('app_home') ~ '#about' }}">À propos</a>
+                        </li>
+                        {% if app.user %}
+                            <li class="nav-item px-2">
+                                <a class="nav-link {{ current_route == 'app_mes_rdv' ? 'active fw-bold text-primary' : '' }}" href="{{ path('app_mes_rdv') }}">Mes RDV</a>
+                            </li>
+                            <li class="nav-item px-2">
+                                <a class="nav-link {{ current_route == 'app_compte' ? 'active fw-bold text-primary' : '' }}" href="{{ path('app_compte') }}">Mon compte</a>
+                            </li>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <li class="nav-item px-2">
+                                    <a class="nav-link fw-semibold text-secondary" href="{{ path('app_admin') }}">
+                                        <i class="fas fa-shield-alt me-1"></i>Admin
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% endif %}
+                    </ul>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-lg-0 ms-lg-4">
+                        {% if app.user %}
+                            <form method="post" action="{{ path('app_logout') }}" class="d-inline m-0">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                    <i class="fas fa-sign-out-alt me-1"></i>Déconnexion
+                                </button>
+                            </form>
+                        {% else %}
+                            <a class="btn btn-sm btn-outline-primary rounded-pill px-3" href="{{ path('app_login') }}">Connexion</a>
+                            <a class="btn btn-sm btn-primary rounded-pill px-3" href="{{ path('app_register') }}">S'inscrire</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        {# Messages flash #}
+        {% set success_flashes = app.flashes('success') %}
+        {% set error_flashes = app.flashes('error') %}
+        {% set warning_flashes = app.flashes('warning') %}
+        {% set info_flashes = app.flashes('info') %}
+
+        {% if success_flashes|length > 0 or error_flashes|length > 0 or warning_flashes|length > 0 or info_flashes|length > 0 %}
+            <div class="{{ is_home ? 'home-flash-container' : 'container flash-container mt-7 pt-2' }}">
+                {% for message in success_flashes %}
+                    <div class="alert alert-success alert-dismissible fade show shadow-sm border-0 rounded-3 d-flex align-items-center" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <div class="flex-grow-1">{{ message }}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                {% endfor %}
+                {% for message in error_flashes %}
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0 rounded-3 d-flex align-items-center" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <div class="flex-grow-1">{{ message }}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                {% endfor %}
+                {% for message in warning_flashes %}
+                    <div class="alert alert-warning alert-dismissible fade show shadow-sm border-0 rounded-3 d-flex align-items-center" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <div class="flex-grow-1">{{ message }}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                {% endfor %}
+                {% for message in info_flashes %}
+                    <div class="alert alert-info alert-dismissible fade show shadow-sm border-0 rounded-3 d-flex align-items-center" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <div class="flex-grow-1">{{ message }}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {# Contenu principal #}
+        <div class="main-content">
+            {% block body %}{% endblock %}
+        </div>
+
+        {# Pied de page #}
+        <footer class="mt-auto">
+            <section class="py-0 bg-secondary position-relative overflow-hidden">
+                <div class="bg-holder opacity-25 footer-bg-dots"></div>
+                <div class="container position-relative">
+                    <div class="row py-6 py-md-7">
+                        <div class="col-12 col-lg-5 mb-4 mb-lg-0">
+                            <a class="text-decoration-none medisecure-brand medisecure-brand-footer" href="{{ path('app_home') }}">
+                                <span class="medisecure-brand-icon">
+                                    <i class="fas fa-heartbeat"></i>
+                                </span>
+                                <span>Medisecure</span>
+                            </a>
+                            <p class="text-light opacity-75 my-3 pe-lg-5">
+                                Votre plateforme de santé sécurisée pour trouver une spécialité, consulter nos services médicaux et réserver un rendez-vous en ligne en toute simplicité.
+                            </p>
+                        </div>
+
+                        <div class="col-6 col-sm-4 col-lg-2 mb-3">
+                            <h5 class="lh-lg fw-bold mb-3 text-light font-sans-serif">Navigation</h5>
+                            <ul class="list-unstyled mb-0">
+                                <li class="lh-lg"><a class="footer-link" href="{{ path('app_home') }}">Accueil</a></li>
+                                <li class="lh-lg"><a class="footer-link" href="{{ path('app_services') }}">Services médicaux</a></li>
+                                <li class="lh-lg"><a class="footer-link" href="{{ path('app_home') }}#specialites">Spécialités</a></li>
+                                <li class="lh-lg"><a class="footer-link" href="{{ path('app_home') }}#about">À propos</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="col-6 col-sm-4 col-lg-2 mb-3">
+                            <h5 class="lh-lg fw-bold mb-3 text-light font-sans-serif">Espace Patient</h5>
+                            <ul class="list-unstyled mb-0">
+                                {% if app.user %}
+                                    <li class="lh-lg"><a class="footer-link" href="{{ path('app_mes_rdv') }}">Mes rendez-vous</a></li>
+                                    <li class="lh-lg"><a class="footer-link" href="{{ path('app_compte') }}">Mon compte</a></li>
+                                {% else %}
+                                    <li class="lh-lg"><a class="footer-link" href="{{ path('app_login') }}">Connexion</a></li>
+                                    <li class="lh-lg"><a class="footer-link" href="{{ path('app_register') }}">Créer un compte</a></li>
+                                {% endif %}
+                                {% if is_granted('ROLE_ADMIN') %}
+                                    <li class="lh-lg"><a class="footer-link" href="{{ path('app_admin') }}">Administration</a></li>
+                                {% endif %}
+                            </ul>
+                        </div>
+
+                        <div class="col-12 col-sm-4 col-lg-3 mb-3">
+                            <h5 class="lh-lg fw-bold mb-3 text-light font-sans-serif">Contact &amp; Horaires</h5>
+                            <ul class="list-unstyled text-light opacity-75 mb-0 small">
+                                <li class="lh-lg"><i class="fas fa-clock me-2"></i>Lun - Sam : 08h00 - 19h00</li>
+                                <li class="lh-lg"><i class="fas fa-phone-alt me-2"></i>+216 71 000 000</li>
+                                <li class="lh-lg"><i class="fas fa-envelope me-2"></i>contact@medisecure.tn</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <section class="py-0 bg-primary">
+                    <div class="container">
+                        <div class="row justify-content-md-between justify-content-evenly py-3">
+                            <div class="col-12 col-md-6 text-center text-md-start">
+                                <p class="fs--1 my-1 fw-bold text-200">&copy; {{ 'now'|date('Y') }} Medisecure — Tous droits réservés.</p>
+                            </div>
+                            <div class="col-12 col-md-6 text-center text-md-end">
+                                <p class="fs--1 my-1 text-200">
+                                    <i class="fas fa-lock me-1"></i>Plateforme médicale sécurisée
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </section>
+        </footer>
+    </main>
+
+    {% block javascripts %}
+        <script src="{{ asset('livedoc/vendors/@popperjs/popper.min.js') }}"></script>
+        <script src="{{ asset('livedoc/vendors/bootstrap/bootstrap.min.js') }}"></script>
+        <script src="{{ asset('livedoc/vendors/is/is.min.js') }}"></script>
+        <script src="{{ asset('livedoc/vendors/fontawesome/all.min.js') }}"></script>
+        <script src="{{ asset('livedoc/assets/js/theme.min.js') }}"></script>
+        <script src="{{ asset('js/medisecure-security.js') }}"></script>
+    {% endblock %}
+</body>
+</html>

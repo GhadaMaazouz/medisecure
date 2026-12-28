@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\Entity\{Creneau, RendezVous, Service, Specialite};
+use App\Repository\RendezVousRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\{EntityManagerInterface, EntityRepository};
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,12 +17,13 @@ class PatientController extends AbstractController
     #[Route('/services', name: 'app_services', methods: ['GET'])]
     public function services(Request $request, EntityManagerInterface $em): Response
     {
-        $q = $request->query->getString('q');
-        $choix = (int) $request->query->getString('specialite');
+        $q = mb_substr(trim($request->query->getString('q')), 0, 100);
+        $qSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
+        $choix = $request->query->getInt('specialite', 0);
 
         $qb = $em->getRepository(Service::class)->createQueryBuilder('s')
-            ->andWhere('s.nom LIKE :q')->setParameter('q', '%'.$q.'%');
-        if ($choix) {
+            ->andWhere('s.nom LIKE :q')->setParameter('q', '%'.$qSearch.'%');
+        if ($choix > 0) {
             $qb->andWhere('s.specialite = :sp')->setParameter('sp', $choix);
         }
 
@@ -34,7 +37,7 @@ class PatientController extends AbstractController
 
     #[Route('/reserver/{id}', name: 'app_reserver', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
-    public function reserver(Service $service, Request $request, EntityManagerInterface $em): Response
+    public function reserver(Service $service, Request $request, EntityManagerInterface $em, RendezVousRepository $rdvRepository): Response
     {
         $rdv = (new RendezVous())->setService($service)->setPatient($this->getUser());
 
@@ -55,8 +58,38 @@ class PatientController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($rdv);
-            $em->flush();
+            $selectedCreneau = $rdv->getCreneau();
+            $error = $em->wrapInTransaction(function () use ($em, $rdvRepository, $rdv, $service, $selectedCreneau): ?string {
+                if ($selectedCreneau === null || $selectedCreneau->getId() === null) {
+                    return 'Créneau invalide.';
+                }
+
+                $lockedCreneau = $em->find(Creneau::class, $selectedCreneau->getId(), LockMode::PESSIMISTIC_WRITE);
+                if ($lockedCreneau === null || $lockedCreneau->getDebut() <= new \DateTimeImmutable()) {
+                    return 'Ce créneau n\'est plus disponible.';
+                }
+
+                if ($rdvRepository->isCreneauTaken($lockedCreneau)) {
+                    return 'Ce créneau vient déjà d\'être réservé.';
+                }
+
+                $rdv->setCreneau($lockedCreneau)
+                    ->setService($service)
+                    ->setPatient($this->getUser())
+                    ->setStatut('en attente');
+
+                $em->persist($rdv);
+                $em->flush();
+
+                return null;
+            });
+
+            if ($error !== null) {
+                $this->addFlash('error', $error);
+
+                return $this->render('reservation/reserver.html.twig', ['form' => $form, 'service' => $service]);
+            }
+
             $this->addFlash('success', 'Rendez-vous enregistré.');
 
             return $this->redirectToRoute('app_services');
@@ -81,8 +114,11 @@ public function annuler(RendezVous $rdv, Request $request, EntityManagerInterfac
         || !$this->isCsrfTokenValid('annuler'.$rdv->getId(), $request->getPayload()->getString('_token'))) {
         throw $this->createAccessDeniedException();
     }
-    $rdv->setStatut('annulé');
-    $em->flush();
+    if ($rdv->getStatut() !== 'annulé') {
+        $rdv->setStatut('annulé');
+        $em->flush();
+        $this->addFlash('success', 'Rendez-vous annulé.');
+    }
 
     return $this->redirectToRoute('app_mes_rdv');
 }

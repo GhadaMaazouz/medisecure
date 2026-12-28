@@ -16,28 +16,23 @@ class CreneauRepository extends ServiceEntityRepository
         parent::__construct($registry, Creneau::class);
     }
 
-    //    /**
-    //     * @return Creneau[] Returns an array of Creneau objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('c')
-    //            ->andWhere('c.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('c.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    public function hasOverlap(Creneau $creneau): bool
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->select('COUNT(c.id)')
+            ->where('c.medecin = :medecin')
+            ->andWhere('c.debut < :fin')
+            ->andWhere('c.fin > :debut')
+            ->setParameter('medecin', $creneau->getMedecin())
+            ->setParameter('debut', $creneau->getDebut())
+            ->setParameter('fin', $creneau->getFin());
 
-    //    public function findOneBySomeField($value): ?Creneau
-    //    {
-    //        return $this->createQueryBuilder('c')
-    //            ->andWhere('c.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+        // Exclure le créneau actuel lors d'une modification
+        if ($creneau->getId() !== null) {
+            $qb->andWhere('c.id != :id')
+               ->setParameter('id', $creneau->getId());
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
+    }
 }

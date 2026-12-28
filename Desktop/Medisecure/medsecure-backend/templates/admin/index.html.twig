@@ -4,35 +4,123 @@
 
 {% block body %}
 <div class="container-xl py-4">
-    <h1>Tableau de bord</h1>
 
-    <div class="btn-list mb-3">
-        <a class="btn" href="{{ path('app_specialite_index') }}">Spécialités</a>
-        <a class="btn" href="{{ path('app_service_index') }}">Services</a>
-        <a class="btn" href="{{ path('app_creneau_index') }}">Créneaux</a>
-        <a class="btn" href="{{ path('app_rendez_vous_index') }}">Rendez-vous</a>
+    {# En-tête #}
+    <div class="page-header mb-4">
+        <div>
+            <h1 class="page-title">Tableau de bord</h1>
+            <div class="text-secondary">
+                Gérez les activités et les données de Medisecure.
+            </div>
+        </div>
     </div>
 
-    <div class="row g-3 mb-4">
+    {# Navigation administration #}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">Gestion de la plateforme</h3>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-sm-6 col-lg-3">
+                    <a href="{{ path('app_specialite_index') }}"
+                       class="btn btn-outline-primary w-100">
+                        <i class="ti ti-stethoscope me-2"></i>
+                        Spécialités
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-lg-3">
+                    <a href="{{ path('app_service_index') }}"
+                       class="btn btn-outline-primary w-100">
+                        <i class="ti ti-medical-cross me-2"></i>
+                        Services
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-lg-3">
+                    <a href="{{ path('app_creneau_index') }}"
+                       class="btn btn-outline-primary w-100">
+                        <i class="ti ti-calendar-time me-2"></i>
+                        Créneaux
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-lg-3">
+                    <a href="{{ path('app_rendez_vous_index') }}"
+                       class="btn btn-outline-primary w-100">
+                        <i class="ti ti-calendar-check me-2"></i>
+                        Rendez-vous
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    {# Statistiques #}
+    <h2 class="mb-3">Vue d'ensemble</h2>
+
+    <div class="row row-cards mb-4">
         {% for nom, valeur in stats %}
-            <div class="col-6 col-md">
-                <div class="card"><div class="card-body">
-                    <div class="text-secondary">{{ nom }}</div>
-                    <div class="h1 mb-0">{{ valeur }}</div>
-                </div></div>
+            <div class="col-6 col-md-3">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="text-secondary">{{ nom }}</div>
+                        <div class="h1 mb-0">{{ valeur }}</div>
+                    </div>
+                </div>
             </div>
         {% endfor %}
     </div>
 
+    {# Liste des patients #}
     <div class="card">
-        <div class="card-header"><h3 class="card-title">Patients</h3></div>
-        <table class="table card-table">
-            {% for p in patients %}
-                <tr><td><a href="{{ path('app_admin_patient', {id: p.id}) }}">{{ p.email }}</a></td></tr>
-            {% else %}
-                <tr><td>Aucun patient</td></tr>
-            {% endfor %}
-        </table>
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="ti ti-users me-2"></i>
+                Liste des patients
+            </h3>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>Adresse e-mail</th>
+                        <th class="text-end">Détails</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for p in patients %}
+                        <tr>
+                            <td>
+                                <i class="ti ti-user-circle me-2 text-secondary"></i>
+                                {{ p.email }}
+                            </td>
+
+                            <td class="text-end">
+                                <a href="{{ path('app_admin_patient', {id: p.id}) }}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Voir les détails
+                                    <i class="ti ti-arrow-right ms-1"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="2" class="text-center text-secondary py-4">
+                                Aucun patient enregistré.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
+
 </div>
 {% endblock %}

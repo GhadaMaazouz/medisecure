@@ -1,0 +1,9 @@
+Options -Indexes -ExecCGI
+
+<FilesMatch "\.(?i:php|phtml|phar|php[0-9]|cgi|pl|py|rb|sh|htaccess|htpasswd)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>

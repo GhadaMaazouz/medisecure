@@ -1,15 +1,245 @@
-{% extends 'base.html.twig' %}
+{% extends 'front_base.html.twig' %}
 
 {% block title %}Accueil - Medisecure{% endblock %}
 
 {% block body %}
-<div class="container-xl py-4">
-    <div class="card">
-        <div class="card-body text-center py-5">
-            <h1>Prenez rendez-vous en ligne</h1>
-            <p class="text-secondary">Choisissez un service et un créneau disponible.</p>
-            <a href="{{ path('app_services') }}" class="btn btn-primary">Voir les services</a>
+{# Hero Section #}
+<section class="py-xxl-10 pb-0" id="home">
+    <div class="bg-holder bg-size hero-bg-holder"></div>
+    <div class="container">
+        <div class="row min-vh-xl-100 min-vh-xxl-25 align-items-center">
+            <div class="col-md-5 col-xl-6 col-xxl-7 order-0 order-md-1 text-end">
+                <img class="pt-7 pt-md-0 w-100" src="{{ asset('livedoc/assets/img/gallery/hero.png') }}" alt="Médecins Medisecure">
+            </div>
+            <div class="col-md-7 col-xl-6 col-xxl-5 text-md-start text-center py-6 hero-content">
+                <span class="badge rounded-pill bg-primary-soft px-3 py-2 mb-3 fw-semibold">
+                    <i class="fas fa-shield-alt me-1 text-primary"></i>Plateforme de santé sécurisée
+                </span>
+                <h1 class="fw-light font-base fs-5 fs-lg-6 fs-xxl-7 mb-3">
+                    Nous sommes <strong>déterminés</strong> pour<br>votre <strong>meilleure santé.</strong>
+                </h1>
+                <p class="fs-1 mb-5 text-600">
+                    Consultez nos spécialités médicales, choisissez le service adapté et réservez votre créneau en ligne avec nos médecins en quelques clics.
+                </p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-md-start">
+                    <a class="btn btn-lg btn-primary rounded-pill px-4" href="{{ path('app_services') }}" role="button">
+                        <i class="fas fa-calendar-check me-2"></i>Prendre rendez-vous
+                    </a>
+                    {% if not app.user %}
+                        <a class="btn btn-lg btn-outline-primary rounded-pill px-4" href="{{ path('app_register') }}" role="button">
+                            Créer un compte
+                        </a>
+                    {% else %}
+                        <a class="btn btn-lg btn-outline-primary rounded-pill px-4" href="{{ path('app_mes_rdv') }}" role="button">
+                            Mes rendez-vous
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
         </div>
     </div>
-</div>
+</section>
+
+{# Spécialités Title #}
+<section class="py-5 pb-0" id="specialites">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 py-3 position-relative">
+                <div class="bg-holder bg-size departments-bg-holder"></div>
+                <h1 class="text-center position-relative">NOS SPÉCIALITÉS</h1>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# Spécialités Icons Grid #}
+<section class="py-4 pb-6">
+    <div class="container">
+        {% set dept_icons = ['neurology', 'eye-care', 'cardiac', 'heart', 'osteoporosis', 'ent'] %}
+        <div class="row py-4 align-items-stretch justify-content-center g-4">
+            {% for specialite in specialites %}
+                {% set icon = dept_icons[(loop.index0) % (dept_icons|length)] %}
+                <div class="col-6 col-md-4 col-lg-2 text-center">
+                    <div class="dept-tile h-100">
+                        <div class="icon-box text-center">
+                            <a class="text-decoration-none" href="{{ path('app_services', {specialite: specialite.id}) }}">
+                                <img class="mb-3 deparment-icon" src="{{ asset('livedoc/assets/img/icons/' ~ icon ~ '.png') }}" alt="{{ specialite.nom }}">
+                                <img class="mb-3 deparment-icon-hover" src="{{ asset('livedoc/assets/img/icons/' ~ icon ~ '.svg') }}" alt="{{ specialite.nom }}">
+                                <p class="fs-0 fs-xxl-1 text-center text-secondary fw-semibold mb-0">{{ specialite.nom }}</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                {% set fallback_depts = [
+                    {icon: 'neurology', label: 'Neurologie'},
+                    {icon: 'eye-care', label: 'Ophtalmologie'},
+                    {icon: 'cardiac', label: 'Cardiologie'},
+                    {icon: 'heart', label: 'Médecine générale'},
+                    {icon: 'osteoporosis', label: 'Orthopédie'},
+                    {icon: 'ent', label: 'ORL'},
+                ] %}
+                {% for dept in fallback_depts %}
+                    <div class="col-6 col-md-4 col-lg-2 text-center">
+                        <div class="dept-tile h-100">
+                            <div class="icon-box text-center">
+                                <a class="text-decoration-none" href="{{ path('app_services') }}">
+                                    <img class="mb-3 deparment-icon" src="{{ asset('livedoc/assets/img/icons/' ~ dept.icon ~ '.png') }}" alt="{{ dept.label }}">
+                                    <img class="mb-3 deparment-icon-hover" src="{{ asset('livedoc/assets/img/icons/' ~ dept.icon ~ '.svg') }}" alt="{{ dept.label }}">
+                                    <p class="fs-0 fs-xxl-1 text-center text-secondary fw-semibold mb-0">{{ dept.label }}</p>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{# Feature Highlight Section #}
+<section class="bg-secondary py-6 position-relative overflow-hidden">
+    <div class="bg-holder eye-care-bg-holder"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center">
+            <div class="col-md-5 col-xxl-6 mb-4 mb-md-0 text-center">
+                <img class="img-fluid" src="{{ asset('livedoc/assets/img/gallery/eye-care.png') }}" alt="Des soins professionnels">
+            </div>
+            <div class="col-md-7 col-xxl-6 text-center text-md-start">
+                <h2 class="fw-bold text-light mb-4">Des soins de qualité avec des<br class="d-none d-sm-block">professionnels reconnus.</h2>
+                <p class="text-light opacity-75 mb-4">
+                    Nous avons conçu un parcours patient simple, rapide et transparent. Consultez les tarifs, la durée des consultations et les créneaux disponibles avant de confirmer votre rendez-vous.
+                </p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-md-start">
+                    <a class="btn btn-lg btn-light rounded-pill px-4" href="{{ path('app_services') }}" role="button">
+                        Explorer nos services
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# Dynamic Services Preview #}
+{% if services|length > 0 %}
+<section class="py-6">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+            <div>
+                <h2 class="fw-bold text-secondary mb-1">Nos services médicaux populaires</h2>
+                <p class="text-600 mb-0">Découvrez nos prestations et réservez directement en ligne.</p>
+            </div>
+            <a href="{{ path('app_services') }}" class="btn btn-outline-primary rounded-pill px-4">
+                Voir tous les services <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for service in services %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card service-card h-100 bg-white">
+                        {% if service.image and service.image matches '/^[a-f0-9]+\\.(jpg|jpeg|png|webp)$/i' %}
+                            <img src="{{ asset('uploads/services/' ~ service.image) }}" alt="{{ service.nom }}" class="service-card-img">
+                        {% else %}
+                            <div class="service-card-placeholder d-flex align-items-center justify-content-center">
+                                <i class="fas fa-stethoscope fa-3x opacity-75"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body d-flex flex-column p-4">
+                            <span class="badge badge-soft-secondary rounded-pill align-self-start mb-2 px-3 py-2">
+                                {{ service.specialite.nom }}
+                            </span>
+                            <h5 class="card-title fw-bold text-secondary mb-2">{{ service.nom }}</h5>
+                            {% if service.description %}
+                                <p class="text-600 small mb-3">
+                                    {{ service.description|length > 90 ? service.description|slice(0, 90) ~ '…' : service.description }}
+                                </p>
+                            {% endif %}
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto mb-3">
+                                <div>
+                                    <div class="text-600 small">Tarif</div>
+                                    <strong class="text-primary fs-1">{{ service.prix }} DT</strong>
+                                </div>
+                                <div class="text-end">
+                                    <div class="text-600 small">Durée</div>
+                                    <strong class="text-secondary">{{ service.duree }} min</strong>
+                                </div>
+                            </div>
+                            <a href="{{ path('app_reserver', {id: service.id}) }}" class="btn btn-primary rounded-pill w-100">
+                                <i class="fas fa-calendar-plus me-1"></i>Réserver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# About Us Section #}
+<section class="pb-0 pt-5" id="about">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 py-3 position-relative">
+                <div class="bg-holder bg-size about-title-bg-holder"></div>
+                <h1 class="text-center position-relative">À PROPOS</h1>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 position-relative">
+    <div class="bg-holder bg-size about-section-bg-holder"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center">
+            <div class="col-md-6 order-lg-1 mb-5 mb-lg-0 text-center">
+                <img class="fit-cover rounded-circle w-100 about-circle-img" src="{{ asset('livedoc/assets/img/gallery/health-care.png') }}" alt="À propos de Medisecure">
+            </div>
+            <div class="col-md-6 text-center text-md-start">
+                <h2 class="fw-bold text-secondary mb-4">Un système de santé pensé<br class="d-none d-sm-block">autour de vous</h2>
+                <p class="text-600 mb-4">
+                    Nous pensons que chacun devrait avoir un accès simple, fiable et sécurisé à des soins médicaux de qualité. Medisecure vous permet de consulter vos rendez-vous, gérer votre profil et réserver vos consultations à tout moment.
+                </p>
+                <div class="row g-3 mb-4 text-center text-md-start">
+                    <div class="col-6">
+                        <div class="p-3 bg-white rounded-3 shadow-sm border">
+                            <div class="h2 text-primary fw-bold mb-0">{{ specialitesCount > 0 ? specialitesCount : '6+' }}</div>
+                            <div class="small text-600">Spécialités médicales</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-white rounded-3 shadow-sm border">
+                            <div class="h2 text-primary fw-bold mb-0">{{ servicesCount > 0 ? servicesCount : '24/7' }}</div>
+                            <div class="small text-600">{{ servicesCount > 0 ? 'Services disponibles' : 'Réservation en ligne' }}</div>
+                        </div>
+                    </div>
+                </div>
+                <a class="btn btn-lg btn-outline-primary rounded-pill px-4" href="{{ path('app_services') }}">
+                    Découvrir nos services
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# Call to Action Banner #}
+<section class="bg-primary py-6 position-relative overflow-hidden">
+    <div class="bg-holder bg-size cta-bg-holder"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7 text-center text-lg-start">
+                <h2 class="fw-bold text-light mb-2">Prêt à réserver votre prochaine consultation ?</h2>
+                <p class="text-soft-primary mb-0">
+                    Connectez-vous ou créez votre compte patient Medisecure pour gérer vos rendez-vous en toute sécurité.
+                </p>
+            </div>
+            <div class="col-lg-5 text-center text-lg-end">
+                <a class="btn btn-lg btn-light rounded-pill px-5 py-3 fw-bold text-primary" href="{{ app.user ? path('app_services') : path('app_register') }}">
+                    {{ app.user ? 'Voir les services' : 'Commencer maintenant' }}
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

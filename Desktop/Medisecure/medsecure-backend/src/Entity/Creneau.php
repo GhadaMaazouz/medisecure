@@ -20,6 +20,7 @@ class Creneau
     }
     #[ORM\Column(length: 100)]
 #[Assert\NotBlank]
+#[Assert\Length(max: 100)]
 private ?string $medecin = null;
 
 #[ORM\Column]

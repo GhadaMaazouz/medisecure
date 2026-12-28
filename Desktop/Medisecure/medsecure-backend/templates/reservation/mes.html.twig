@@ -1,32 +1,102 @@
-{% extends 'base.html.twig' %}
+{% extends 'front_base.html.twig' %}
 
 {% block title %}Mes rendez-vous - Medisecure{% endblock %}
 
 {% block body %}
-<div class="container-xl py-4">
-    <h1>Mes rendez-vous</h1>
-    <a href="{{ path('app_services') }}">Voir les services</a>
-
-    <div class="card mt-3">
-        <table class="table card-table">
-            {% for r in liste %}
-                <tr>
-                    <td>{{ r.service.nom }}</td>
-                    <td>{{ r.creneau.debut|date('d/m/Y H:i') }}</td>
-                    <td>{{ r.statut }}</td>
-                    <td>
-                        {% if r.statut != 'annulé' %}
-                            <form method="post" action="{{ path('app_annuler_rdv', {id: r.id}) }}">
-                                <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ r.id) }}">
-                                <button class="btn btn-sm btn-outline-danger">Annuler</button>
-                            </form>
-                        {% endif %}
-                    </td>
-                </tr>
-            {% else %}
-                <tr><td>Aucun rendez-vous</td></tr>
-            {% endfor %}
-        </table>
+<section class="medisecure-page-hero pb-4">
+    <div class="container">
+        <div class="row align-items-end g-3">
+            <div class="col-md-8">
+                <nav aria-label="breadcrumb" class="mb-2">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="{{ path('app_home') }}" class="text-decoration-none">Accueil</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Mes rendez-vous</li>
+                    </ol>
+                </nav>
+                <h1 class="fw-bold text-secondary mb-1">Mes rendez-vous</h1>
+                <p class="text-600 mb-0">Consultez et gérez l'historique de vos rendez-vous médicaux.</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{{ path('app_services') }}" class="btn btn-primary rounded-pill px-4">
+                    <i class="fas fa-plus me-1"></i>Nouveau rendez-vous
+                </a>
+            </div>
+        </div>
     </div>
-</div>
+</section>
+
+<section class="py-4 pb-7">
+    <div class="container">
+        <div class="card medisecure-card bg-white overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h2 class="h5 fw-bold text-secondary mb-0">
+                    <i class="fas fa-calendar-alt text-primary me-2"></i>Historique des rendez-vous
+                </h2>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 table-livedoc">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Service</th>
+                            <th>Date et heure</th>
+                            <th>Statut</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in liste %}
+                            <tr>
+                                <td class="ps-4 fw-semibold text-secondary">
+                                    {{ r.service.nom }}
+                                </td>
+                                <td class="text-600">
+                                    <i class="far fa-clock me-1 text-primary"></i>
+                                    {{ r.creneau.debut|date('d/m/Y à H:i') }}
+                                </td>
+                                <td>
+                                    {% if r.statut == 'confirmé' %}
+                                        <span class="badge rounded-pill badge-soft-success px-3 py-2">Confirmé</span>
+                                    {% elseif r.statut == 'annulé' %}
+                                        <span class="badge rounded-pill badge-soft-danger px-3 py-2">Annulé</span>
+                                    {% elseif r.statut == 'en attente' %}
+                                        <span class="badge rounded-pill badge-soft-warning px-3 py-2">En attente</span>
+                                    {% else %}
+                                        <span class="badge rounded-pill badge-soft-secondary px-3 py-2">{{ r.statut }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    {% if r.statut != 'annulé' %}
+                                        <form method="post" action="{{ path('app_annuler_rdv', {id: r.id}) }}" class="d-inline" data-confirm="Voulez-vous vraiment annuler ce rendez-vous ?">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ r.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                                <i class="fas fa-times me-1"></i>Annuler
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-600 small">Aucune action</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-6 px-4">
+                                    <div class="mb-3 text-primary opacity-50">
+                                        <i class="far fa-calendar-times fa-3x"></i>
+                                    </div>
+                                    <p class="text-600 mb-3">
+                                        Vous n'avez aucun rendez-vous pour le moment.
+                                    </p>
+                                    <a href="{{ path('app_services') }}" class="btn btn-primary rounded-pill px-4">
+                                        Découvrir les services
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

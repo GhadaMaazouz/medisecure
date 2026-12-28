@@ -1,0 +1,245 @@
+/* Medisecure overrides for LiveDoc Bootstrap 5 theme */
+html, body {
+  min-height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+.main-wrapper {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1 0 auto;
+}
+
+/* Navbar branding & inner page backdrop */
+.medisecure-brand {
+  font-family: "Fjalla One", "Roboto", sans-serif;
+  font-size: 1.45rem;
+  letter-spacing: 0.03em;
+  color: #002147 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.medisecure-brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #283779 0%, #1b71a1 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  box-shadow: 0 4px 12px rgba(40, 55, 121, 0.25);
+}
+
+.medisecure-brand-footer {
+  color: #ffffff !important;
+}
+
+.medisecure-brand-footer .medisecure-brand-icon {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+
+.navbar-inner-bg {
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 18px rgba(0, 33, 71, 0.06);
+}
+
+/* Inner page hero banner */
+.medisecure-page-hero {
+  position: relative;
+  padding-top: 7.5rem;
+  padding-bottom: 3rem;
+  background: linear-gradient(180deg, rgba(227, 237, 247, 0.7) 0%, rgba(255, 255, 255, 0) 100%);
+  overflow: hidden;
+}
+
+/* Service cards */
+.service-card {
+  border: 1px solid rgba(40, 55, 121, 0.08);
+  border-radius: 1rem;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  overflow: hidden;
+}
+
+.service-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 1rem 2.25rem rgba(40, 55, 121, 0.12);
+}
+
+.service-card-img {
+  height: 210px;
+  width: 100%;
+  object-fit: cover;
+}
+
+.service-card-placeholder {
+  height: 210px;
+  background: linear-gradient(135deg, #eef4fb 0%, #dce8f6 100%);
+  color: #283779;
+}
+
+/* Department pills on home */
+.dept-tile {
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 145px;
+}
+
+.dept-tile:hover {
+  transform: translateY(-4px);
+  background-color: #ffffff;
+  box-shadow: 0 0.75rem 1.75rem rgba(40, 55, 121, 0.1);
+}
+
+/* Auth & form card polish */
+.medisecure-card {
+  border: 1px solid rgba(40, 55, 121, 0.08);
+  border-radius: 1.25rem;
+  box-shadow: 0 1.25rem 2.5rem rgba(40, 55, 121, 0.08);
+}
+
+.flash-container {
+  position: relative;
+  z-index: 10;
+}
+
+.home-flash-container {
+  position: fixed;
+  top: 5.5rem;
+  right: 1rem;
+  z-index: 1040;
+  max-width: 420px;
+  width: calc(100% - 2rem);
+}
+
+/* Make form controls crisp */
+.form-livedoc-control,
+.medisecure-card .form-control,
+.medisecure-card .form-select {
+  border-radius: 0.75rem;
+}
+
+.table-livedoc thead th {
+  background-color: #f4f7fc;
+  color: #283779;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid #e2eaf3;
+}
+
+.badge-soft-success {
+  background-color: #e6f7ef;
+  color: #0f6d43;
+}
+
+.badge-soft-warning {
+  background-color: #fff6dc;
+  color: #8a6400;
+}
+
+.badge-soft-danger {
+  background-color: #fdeceb;
+  color: #a12722;
+}
+
+.badge-soft-secondary {
+  background-color: #edf1f7;
+  color: #283779;
+}
+
+.footer-link {
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.footer-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* Avoid broken hero col typo from original template (col-md-75) */
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.doctor-avatar-ring {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid #eef4fb;
+}
+
+.bg-primary-soft {
+  background-color: rgba(40, 55, 121, 0.08);
+  color: #283779;
+}
+
+/* Background holders & image helpers (replaces inline styles for stricter CSP) */
+.hero-bg-holder {
+  background-image: url(../img/gallery/hero-bg.png);
+  background-position: top center;
+  background-size: cover;
+}
+
+.departments-bg-holder {
+  background-image: url(../img/gallery/bg-departments.png);
+  background-position: top center;
+  background-size: contain;
+}
+
+.eye-care-bg-holder {
+  background-image: url(../img/gallery/bg-eye-care.png);
+  background-position: center;
+  background-size: contain;
+}
+
+.about-title-bg-holder {
+  background-image: url(../img/gallery/about-us.png);
+  background-position: top center;
+  background-size: contain;
+}
+
+.about-section-bg-holder {
+  background-image: url(../img/gallery/about-bg.png);
+  background-position: top center;
+  background-size: contain;
+}
+
+.about-circle-img {
+  max-width: 460px;
+}
+
+.cta-bg-holder {
+  background-image: url(../img/gallery/cta-bg.png);
+  background-position: center right;
+  background-size: contain;
+}
+
+.footer-bg-dots {
+  background-image: url(../img/gallery/dot-bg.png);
+  background-position: top left;
+  margin-top: -3.125rem;
+  background-size: auto;
+}

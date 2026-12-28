@@ -1,0 +1,32 @@
+/* Medisecure — Feuille de styles Admin (sans styles inline) */
+.admin-service-img {
+    height: 200px;
+    object-fit: cover;
+}
+
+.admin-service-placeholder {
+    height: 200px;
+}
+
+.admin-icon-lg {
+    font-size: 60px;
+}
+
+.admin-icon-md {
+    font-size: 50px;
+}
+
+.admin-icon-sm {
+    font-size: 40px;
+}
+
+.admin-icon-xl {
+    font-size: 3rem;
+}
+
+.admin-image-preview {
+    max-width: 250px;
+    max-height: 180px;
+    object-fit: cover;
+    border-radius: 8px;
+}

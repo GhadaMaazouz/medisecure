@@ -70,14 +70,28 @@ final class SpecialiteController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_specialite_delete', methods: ['POST'])]
-    public function delete(Request $request, Specialite $specialite, EntityManagerInterface $entityManager): Response
-    {
-        if ($this->isCsrfTokenValid('delete'.$specialite->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($specialite);
-            $entityManager->flush();
-        }
-
-        return $this->redirectToRoute('app_specialite_index', [], Response::HTTP_SEE_OTHER);
+   
+#[Route('/{id}', name: 'app_specialite_delete', methods: ['POST'])]
+public function delete(
+    Request $request,
+    Specialite $specialite,
+    EntityManagerInterface $entityManager
+): Response {
+    if (!$this->isCsrfTokenValid(
+        'delete'.$specialite->getId(),
+        $request->getPayload()->getString('_token')
+    )) {
+        throw $this->createAccessDeniedException('Jeton CSRF invalide.');
     }
+
+    $entityManager->remove($specialite);
+    $entityManager->flush();
+
+    return $this->redirectToRoute(
+        'app_specialite_index',
+        [],
+        Response::HTTP_SEE_OTHER
+    );
+}
+
 }

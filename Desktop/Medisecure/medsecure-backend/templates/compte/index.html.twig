@@ -1,19 +1,50 @@
-{% extends 'base.html.twig' %}
+{% extends 'front_base.html.twig' %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
 
 {% block title %}Mon compte - Medisecure{% endblock %}
 
 {% block body %}
-<div class="container-tight py-4">
-    {% for message in app.flashes('success') %}
-        <div class="alert alert-success">{{ message }}</div>
-    {% endfor %}
+<section class="medisecure-page-hero pb-4">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-2">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="{{ path('app_home') }}" class="text-decoration-none">Accueil</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Mon compte</li>
+            </ol>
+        </nav>
+        <h1 class="fw-bold text-secondary mb-1">Mon compte</h1>
+        <p class="text-600 mb-0">Gérez vos informations personnelles et votre mot de passe.</p>
+    </div>
+</section>
 
-    <div class="card"><div class="card-body">
-        <h2 class="card-title">Mon compte</h2>
-        {{ form_start(form) }}
-            {{ form_widget(form) }}
-            <button class="btn btn-primary mt-3">Enregistrer</button>
-        {{ form_end(form) }}
-    </div></div>
-</div>
+<section class="py-4 pb-7">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card medisecure-card bg-white">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                            <div class="medisecure-brand-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold text-secondary">Espace patient</div>
+                                <div class="small text-600">{{ app.user.email }}</div>
+                            </div>
+                        </div>
+
+                        {{ form_start(form) }}
+                            {{ form_widget(form) }}
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-primary rounded-pill py-2">
+                                    <i class="fas fa-save me-2"></i>Enregistrer les modifications
+                                </button>
+                            </div>
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

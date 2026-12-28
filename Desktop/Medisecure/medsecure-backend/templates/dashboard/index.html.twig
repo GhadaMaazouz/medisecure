@@ -1,20 +1,36 @@
-{% extends 'base.html.twig' %}
+{% extends 'front_base.html.twig' %}
 
-{% block title %}Hello DashboardController!{% endblock %}
+{% block title %}Tableau de bord - Medisecure{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
-
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
-
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>C:/Users/admin/Desktop/Medisecure/medsecure-backend/src/Controller/DashboardController.php</code></li>
-        <li>Your template at <code>C:/Users/admin/Desktop/Medisecure/medsecure-backend/templates/dashboard/index.html.twig</code></li>
-    </ul>
-</div>
+<section class="medisecure-page-hero pb-7">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card medisecure-card bg-white">
+                    <div class="card-body p-4 p-md-5 text-center">
+                        <div class="medisecure-brand-icon mb-3">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <h1 class="h3 fw-bold text-secondary mb-2">Bienvenue sur votre espace Medisecure</h1>
+                        <p class="text-600 mb-4">
+                            Accédez rapidement à vos rendez-vous, à vos informations personnelles ou à nos services médicaux.
+                        </p>
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <a href="{{ path('app_services') }}" class="btn btn-primary rounded-pill px-4">
+                                Voir les services
+                            </a>
+                            <a href="{{ path('app_mes_rdv') }}" class="btn btn-outline-primary rounded-pill px-4">
+                                Mes rendez-vous
+                            </a>
+                            <a href="{{ path('app_compte') }}" class="btn btn-outline-secondary rounded-pill px-4">
+                                Mon compte
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

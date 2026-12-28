@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Creneau;
 use App\Entity\RendezVous;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -27,16 +28,18 @@ class RendezVousRepository extends ServiceEntityRepository
             ->orderBy('c.debut', 'DESC');
 
         if ($email !== null && trim($email) !== '') {
+            $emailSearch = mb_substr(mb_strtolower(trim($email)), 0, 100);
+            $emailSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $emailSearch);
             $qb->andWhere('LOWER(p.email) LIKE :email')
-                ->setParameter('email', '%' . mb_strtolower(trim($email)) . '%');
+                ->setParameter('email', '%' . $emailSearch . '%');
         }
 
-        if ($statut !== null && $statut !== '') {
+        if ($statut !== null && in_array($statut, ['en attente', 'confirmé', 'annulé'], true)) {
             $qb->andWhere('r.statut = :statut')
                 ->setParameter('statut', $statut);
         }
 
-        if ($serviceId !== null) {
+        if ($serviceId !== null && $serviceId > 0) {
             $qb->andWhere('s.id = :serviceId')
                 ->setParameter('serviceId', $serviceId);
         }
@@ -44,7 +47,7 @@ class RendezVousRepository extends ServiceEntityRepository
         if ($date !== null && $date !== '') {
             $dateDebut = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
 
-            if ($dateDebut !== false) {
+            if ($dateDebut !== false && $dateDebut->format('Y-m-d') === $date) {
                 $dateFin = $dateDebut->modify('+1 day');
 
                 $qb->andWhere('c.debut >= :dateDebut')
@@ -55,5 +58,22 @@ class RendezVousRepository extends ServiceEntityRepository
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    public function isCreneauTaken(Creneau $creneau, ?int $excludeRendezVousId = null): bool
+    {
+        $qb = $this->createQueryBuilder('r')
+            ->select('COUNT(r.id)')
+            ->where('r.creneau = :creneau')
+            ->andWhere('r.statut != :annule')
+            ->setParameter('creneau', $creneau)
+            ->setParameter('annule', 'annulé');
+
+        if ($excludeRendezVousId !== null) {
+            $qb->andWhere('r.id != :id')
+                ->setParameter('id', $excludeRendezVousId);
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }
 }

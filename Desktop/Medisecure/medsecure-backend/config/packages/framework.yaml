@@ -10,7 +10,9 @@ framework:
     session:
         handler_id: null
         cookie_secure: auto
+        cookie_httponly: true
         cookie_samesite: lax
+        gc_maxlifetime: 1800
 
     #esi: true
     #fragments: true

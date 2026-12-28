@@ -36,14 +36,14 @@
                 <div class="card-body">
 
                     {# Image actuelle #}
-                    {% if service.image %}
+                    {% if service.image and service.image matches '/^[a-f0-9]+\\.(jpg|jpeg|png|webp)$/i' %}
                         <div class="mb-4">
                             <label class="form-label">Image actuelle</label>
                             <div>
                                 <img
                                     src="{{ asset('uploads/services/' ~ service.image) }}"
                                     alt="{{ service.nom }}"
-                                    style="max-width:250px; max-height:180px; object-fit:cover; border-radius:8px;"
+                                    class="admin-image-preview"
                                 >
                             </div>
                         </div>

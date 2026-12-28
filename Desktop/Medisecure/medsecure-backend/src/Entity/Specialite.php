@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\SpecialiteRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: SpecialiteRepository::class)]
 class Specialite
@@ -14,11 +15,14 @@ class Specialite
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 100)]
-    private ?string $nom = null;
+   #[ORM\Column(length: 100)]
+   #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+   #[Assert\Length(max: 100)]
+   private ?string $nom = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
-    private ?string $description = null;
+   #[ORM\Column(type: Types::TEXT, nullable: true)]
+   #[Assert\Length(max: 5000)]
+   private ?string $description = null;
 
     public function getId(): ?int
     {

@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Controller;
-
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Creneau;
 use App\Form\CreneauType;
 use App\Repository\CreneauRepository;
@@ -24,24 +24,39 @@ final class CreneauController extends AbstractController
     }
 
     #[Route('/new', name: 'app_creneau_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
-    {
-        $creneau = new Creneau();
-        $form = $this->createForm(CreneauType::class, $creneau);
-        $form->handleRequest($request);
+public function new(
+    Request $request,
+    EntityManagerInterface $entityManager,
+    CreneauRepository $creneauRepository
+): Response {
+    $creneau = new Creneau();
+    $form = $this->createForm(CreneauType::class, $creneau);
+    $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->persist($creneau);
-            $entityManager->flush();
+    if ($form->isSubmitted() && $form->isValid()) {
+        $creneau->setMedecin(trim((string) $creneau->getMedecin()));
+        if ($creneauRepository->hasOverlap($creneau)) {
+            $this->addFlash('error', 'Ce médecin possède déjà un créneau sur cette période.');
 
-            return $this->redirectToRoute('app_creneau_index', [], Response::HTTP_SEE_OTHER);
+            return $this->render('creneau/new.html.twig', [
+                'creneau' => $creneau,
+                'form' => $form,
+            ]);
         }
 
-        return $this->render('creneau/new.html.twig', [
-            'creneau' => $creneau,
-            'form' => $form,
-        ]);
+        $entityManager->persist($creneau);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Créneau ajouté avec succès.');
+
+        return $this->redirectToRoute('app_creneau_index', [], Response::HTTP_SEE_OTHER);
     }
+
+    return $this->render('creneau/new.html.twig', [
+        'creneau' => $creneau,
+        'form' => $form,
+    ]);
+}
 
     #[Route('/{id}', name: 'app_creneau_show', methods: ['GET'])]
     public function show(Creneau $creneau): Response
@@ -51,32 +66,63 @@ final class CreneauController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_creneau_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Creneau $creneau, EntityManagerInterface $entityManager): Response
-    {
-        $form = $this->createForm(CreneauType::class, $creneau);
-        $form->handleRequest($request);
+   #[Route('/{id}/edit', name: 'app_creneau_edit', methods: ['GET', 'POST'])]
+public function edit(
+    Request $request,
+    Creneau $creneau,
+    EntityManagerInterface $entityManager,
+    CreneauRepository $creneauRepository
+): Response {
+    $form = $this->createForm(CreneauType::class, $creneau);
+    $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
+    if ($form->isSubmitted() && $form->isValid()) {
+        $creneau->setMedecin(trim((string) $creneau->getMedecin()));
+        if ($creneauRepository->hasOverlap($creneau)) {
+            $this->addFlash('error', 'Ce médecin possède déjà un créneau sur cette période.');
 
-            return $this->redirectToRoute('app_creneau_index', [], Response::HTTP_SEE_OTHER);
+            return $this->render('creneau/edit.html.twig', [
+                'creneau' => $creneau,
+                'form' => $form,
+            ]);
         }
 
-        return $this->render('creneau/edit.html.twig', [
-            'creneau' => $creneau,
-            'form' => $form,
-        ]);
-    }
+        $entityManager->flush();
 
-    #[Route('/{id}', name: 'app_creneau_delete', methods: ['POST'])]
-    public function delete(Request $request, Creneau $creneau, EntityManagerInterface $entityManager): Response
-    {
-        if ($this->isCsrfTokenValid('delete'.$creneau->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($creneau);
-            $entityManager->flush();
-        }
+        $this->addFlash('success', 'Créneau modifié avec succès.');
 
         return $this->redirectToRoute('app_creneau_index', [], Response::HTTP_SEE_OTHER);
     }
+
+    return $this->render('creneau/edit.html.twig', [
+        'creneau' => $creneau,
+        'form' => $form,
+    ]);
+}
+
+    #[Route('/{id}', name: 'app_creneau_delete', methods: ['POST'])]
+ 
+public function delete(
+    Request $request,
+    Creneau $creneau,
+    EntityManagerInterface $entityManager
+): Response {
+    if (!$this->isCsrfTokenValid(
+        'delete'.$creneau->getId(),
+        $request->getPayload()->getString('_token')
+    )) {
+        throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+    }
+
+    $entityManager->remove($creneau);
+    $entityManager->flush();
+
+    $this->addFlash('success', 'Créneau supprimé avec succès.');
+
+    return $this->redirectToRoute(
+        'app_creneau_index',
+        [],
+        Response::HTTP_SEE_OTHER
+    );
+}
 }

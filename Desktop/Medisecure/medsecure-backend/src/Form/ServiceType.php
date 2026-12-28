@@ -32,6 +32,12 @@ class ServiceType extends AbstractType
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
     mimeTypesMessage: 'Seules les images JPG, PNG ou WebP sont acceptées.',
     maxSizeMessage: "L'image ne doit pas dépasser 2 Mo.",
+    extensions: ['jpg', 'jpeg', 'png', 'webp'],
+    extensionsMessage: 'Extension de fichier non autorisée (jpg, jpeg, png ou webp uniquement).',
+    maxWidth: 4096,
+    maxHeight: 4096,
+    maxWidthMessage: "La largeur de l'image ne doit pas dépasser {{ max_width }} pixels.",
+    maxHeightMessage: "La hauteur de l'image ne doit pas dépasser {{ max_height }} pixels.",
 ),
                 ],
             ]);

@@ -8,7 +8,7 @@
         <div class="card-body">
             <h2 class="card-title">{{ service.nom }}</h2>
 
-            {% if service.image %}
+            {% if service.image and service.image matches '/^[a-f0-9]+\\.(jpg|jpeg|png|webp)$/i' %}
                 <img src="{{ asset('uploads/services/' ~ service.image) }}" alt="{{ service.nom }}" class="img-fluid rounded mb-3">
             {% endif %}
 

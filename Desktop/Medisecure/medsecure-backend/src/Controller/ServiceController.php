@@ -10,8 +10,11 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+
 
 #[Route('/admin/service')]
 #[IsGranted('ROLE_ADMIN')]
@@ -33,7 +36,12 @@ final class ServiceController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->uploadImage($form, $service);
+            if (!$this->uploadImage($form, $service)) {
+                return $this->render('service/new.html.twig', [
+                    'service' => $service,
+                    'form' => $form,
+                ]);
+            }
             $entityManager->persist($service);
             $entityManager->flush();
 
@@ -61,7 +69,12 @@ final class ServiceController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->uploadImage($form, $service);
+            if (!$this->uploadImage($form, $service)) {
+                return $this->render('service/edit.html.twig', [
+                    'service' => $service,
+                    'form' => $form,
+                ]);
+            }
             $entityManager->flush();
 
             return $this->redirectToRoute('app_service_index', [], Response::HTTP_SEE_OTHER);
@@ -73,24 +86,123 @@ final class ServiceController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_service_delete', methods: ['POST'])]
-    public function delete(Request $request, Service $service, EntityManagerInterface $entityManager): Response
-    {
-        if ($this->isCsrfTokenValid('delete'.$service->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($service);
-            $entityManager->flush();
-        }
+   
 
-        return $this->redirectToRoute('app_service_index', [], Response::HTTP_SEE_OTHER);
+#[Route('/{id}', name: 'app_service_delete', methods: ['POST'])]
+public function delete(
+    Request $request,
+    Service $service,
+    EntityManagerInterface $entityManager
+): Response {
+    if (!$this->isCsrfTokenValid(
+        'delete'.$service->getId(),
+        $request->getPayload()->getString('_token')
+    )) {
+        throw $this->createAccessDeniedException('Jeton CSRF invalide.');
     }
-    private function uploadImage(FormInterface $form, Service $service): void
+
+    $image = $service->getImage();
+    $entityManager->remove($service);
+    $entityManager->flush();
+    $this->removeImage($image);
+
+    return $this->redirectToRoute(
+        'app_service_index',
+        [],
+        Response::HTTP_SEE_OTHER
+    );
+}
+
+private function getUploadDirectory(): string
 {
+    return $this->getParameter('kernel.project_dir') . '/public/uploads/services';
+}
+
+private function uploadImage(FormInterface $form, Service $service): bool
+{
+    /** @var UploadedFile|null $file */
     $file = $form->get('imageFile')->getData();
     if (!$file) {
+        return true;
+    }
+
+    if (!$file->isValid()) {
+        $this->addFlash('error', 'Le fichier envoyé est invalide.');
+        return false;
+    }
+
+    $allowedExtensions = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+    ];
+
+    $mimeType = null;
+    try {
+        $mimeType = $file->getMimeType();
+    } catch (\Symfony\Component\Mime\Exception\InvalidArgumentException) {
+        if (is_file($file->getPathname()) && class_exists(\finfo::class)) {
+            $detected = (new \finfo(\FILEINFO_MIME_TYPE))->file($file->getPathname());
+            $mimeType = is_string($detected) ? $detected : null;
+        }
+    }
+
+    $extension = $allowedExtensions[$mimeType] ?? null;
+    if ($extension === null) {
+        $this->addFlash('error', 'Format d\'image non autorisé (JPG, PNG ou WebP uniquement).');
+        return false;
+    }
+
+    $imageInfo = @getimagesize($file->getPathname());
+    if ($imageInfo === false || ($imageInfo['mime'] ?? null) !== $mimeType) {
+        $this->addFlash('error', 'Le fichier envoyé n\'est pas une image valide.');
+        return false;
+    }
+
+    $uploadDir = $this->getUploadDirectory();
+    if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
+        $this->addFlash('error', 'Impossible de préparer le dossier de stockage des images.');
+        return false;
+    }
+
+    $oldImage = $service->getImage();
+    $filename = bin2hex(random_bytes(16)) . '.' . $extension;
+
+    try {
+        $file->move($uploadDir, $filename);
+    } catch (FileException) {
+        $this->addFlash('error', 'Erreur lors de l\'enregistrement de l\'image.');
+        return false;
+    }
+
+    $service->setImage($filename);
+    $this->removeImage($oldImage);
+
+    return true;
+}
+
+private function removeImage(?string $filename): void
+{
+    if (!$filename) {
         return;
     }
-    $name = bin2hex(random_bytes(16)).'.'.$file->guessExtension();
-    $file->move($this->getParameter('kernel.project_dir').'/public/uploads/services', $name);
-    $service->setImage($name);
+
+    $baseDir = realpath($this->getUploadDirectory());
+    if ($baseDir === false) {
+        return;
+    }
+
+    $safeName = basename($filename);
+    $targetPath = realpath($baseDir . DIRECTORY_SEPARATOR . $safeName);
+    if ($targetPath === false || !is_file($targetPath)) {
+        return;
+    }
+
+    if (!str_starts_with($targetPath, $baseDir . DIRECTORY_SEPARATOR)) {
+        return;
+    }
+
+    @unlink($targetPath);
 }
+
 }
