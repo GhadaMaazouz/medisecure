@@ -1,4 +1,6 @@
 {
+    "name": "medisecure/medisecure",
+    "description": "Plateforme web de gestion des rendez-vous médicaux MediSecure",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "stable",

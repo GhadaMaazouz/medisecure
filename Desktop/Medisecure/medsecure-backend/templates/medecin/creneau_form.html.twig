@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ titre }} - Medisecure{% endblock %}
+
+{% block body %}
+<div class="container-xl py-4">
+
+    <div class="page-header mb-4">
+        <div>
+            <h1 class="page-title">{{ titre }}</h1>
+            <div class="text-secondary">
+                Définissez vos disponibilités.
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Informations du créneau</h3>
+                </div>
+
+                <div class="card-body">
+                    {{ form_start(form) }}
+
+                    {{ form_row(form.debut) }}
+                    {{ form_row(form.fin) }}
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{{ path('app_medecin') }}"
+                           class="btn btn-outline-secondary">
+                            Retour
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            Enregistrer
+                        </button>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

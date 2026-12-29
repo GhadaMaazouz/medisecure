@@ -1,4 +1,3 @@
-
 {% extends 'base.html.twig' %}
 
 {% block title %}Planning des créneaux - Medisecure{% endblock %}
@@ -29,17 +28,18 @@
             <div class="card">
                 <div class="card-body">
                     <div class="text-muted">Total des créneaux</div>
-                    <div class="h1 mb-0">{{ creneaus|length }}</div>
+                    <div class="h1 mb-0">{{ creneaux|length }}</div>
                 </div>
             </div>
         </div>
 
         {% set medecins = [] %}
-        {% for c in creneaus %}
+        {% for c in creneaux %}
             {% if c.medecin not in medecins %}
                 {% set medecins = medecins|merge([c.medecin]) %}
             {% endif %}
         {% endfor %}
+
         <div class="col-sm-6 col-lg-4">
             <div class="card">
                 <div class="card-body">
@@ -54,7 +54,7 @@
                 <div class="card-body">
                     <div class="text-muted">Créneaux à venir</div>
                     <div class="h1 mb-0">
-                        {{ creneaus|filter(c => c.debut > date())|length }}
+                        {{ creneaux|filter(c => c.debut > date())|length }}
                     </div>
                 </div>
             </div>
@@ -85,7 +85,7 @@
 
                 <tbody>
 
-                {% for creneau in creneaus %}
+                {% for creneau in creneaux %}
                     <tr>
 
                         <td>
@@ -113,12 +113,6 @@
                         </td>
 
                         <td>
-                            <a href="{{ path('app_creneau_show', {id: creneau.id}) }}"
-                               class="btn btn-sm btn-outline-secondary">
-                                <i class="ti ti-eye"></i>
-                                Voir
-                            </a>
-
                             <a href="{{ path('app_creneau_edit', {id: creneau.id}) }}"
                                class="btn btn-sm btn-primary">
                                 <i class="ti ti-edit"></i>

@@ -12,36 +12,92 @@
 
         {% block importmap %}{{ importmap('app') }}{% endblock %}
     </head>
+
     <body>
         <header class="navbar navbar-expand-md d-print-none">
             <div class="container-xl flex-wrap gap-2">
-                <a class="navbar-brand" href="{{ path('app_home') }}">Medisecure</a>
+
+                <a class="navbar-brand" href="{{ path('app_home') }}">
+                    Medisecure
+                </a>
+
                 <div class="ms-auto d-flex flex-wrap align-items-center gap-2">
-                    <a class="btn" href="{{ path('app_services') }}">Services</a>
+
+                    <a class="btn" href="{{ path('app_services') }}">
+                        Services
+                    </a>
+
                     {% if app.user %}
-                        <a class="btn" href="{{ path('app_mes_rdv') }}">Mes rendez-vous</a>
-                        <a class="btn" href="{{ path('app_compte') }}">Mon compte</a>
-                        {% if is_granted('ROLE_ADMIN') %}
-                            <a class="btn" href="{{ path('app_admin') }}">Administration</a>
+
+                        {# Espace patient #}
+                        {% if is_granted('ROLE_USER') and not is_granted('ROLE_MEDECIN') and not is_granted('ROLE_ADMIN') %}
+                            <a class="btn" href="{{ path('app_mes_rdv') }}">
+                                Mes rendez-vous
+                            </a>
+
+                            <a class="btn" href="{{ path('app_compte') }}">
+                                Mon compte
+                            </a>
                         {% endif %}
-                        <form method="post" action="{{ path('app_logout') }}" class="d-inline m-0">
-                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
-                            <button type="submit" class="btn btn-outline-danger">Déconnexion</button>
+
+                        {# Espace médecin #}
+                        {% if is_granted('ROLE_MEDECIN') %}
+                            <a class="btn btn-outline-primary" href="{{ path('app_medecin') }}">
+                                Espace médecin
+                            </a>
+                        {% endif %}
+
+                        {# Espace administrateur #}
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <a class="btn btn-outline-primary" href="{{ path('app_admin') }}">
+                                Administration
+                            </a>
+                        {% endif %}
+
+                        <form method="post"
+                              action="{{ path('app_logout') }}"
+                              class="d-inline m-0">
+
+                            <input type="hidden"
+                                   name="_csrf_token"
+                                   value="{{ csrf_token('logout') }}">
+
+                            <button type="submit" class="btn btn-outline-danger">
+                                Déconnexion
+                            </button>
                         </form>
+
                     {% else %}
-                        <a class="btn btn-outline-primary" href="{{ path('app_login') }}">Connexion</a>
-                        <a class="btn btn-primary" href="{{ path('app_register') }}">S'inscrire</a>
+
+                        <a class="btn btn-outline-primary" href="{{ path('app_login') }}">
+                            Connexion
+                        </a>
+
+                        <a class="btn btn-primary" href="{{ path('app_register') }}">
+                            S'inscrire
+                        </a>
+
                     {% endif %}
+
                 </div>
             </div>
         </header>
 
         <div class="container-xl mt-3">
-            {% for type, alertClass in {'success': 'alert-success', 'error': 'alert-danger', 'warning': 'alert-warning', 'info': 'alert-info'} %}
+            {% for type, alertClass in {
+                'success': 'alert-success',
+                'error': 'alert-danger',
+                'warning': 'alert-warning',
+                'info': 'alert-info'
+            } %}
                 {% for message in app.flashes(type) %}
                     <div class="alert {{ alertClass }} alert-dismissible fade show" role="alert">
                         {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Fermer">
+                        </button>
                     </div>
                 {% endfor %}
             {% endfor %}

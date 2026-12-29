@@ -13,6 +13,15 @@ final class DashboardController extends AbstractController
     #[Route('/dashboard', name: 'app_dashboard')]
     public function index(): Response
     {
+        if (
+            $this->isGranted('ROLE_ADMIN')
+            || $this->isGranted('ROLE_MEDECIN')
+        ) {
+            throw $this->createAccessDeniedException(
+                'Cette page est réservée aux patients.'
+            );
+        }
+
         return $this->render('dashboard/index.html.twig', [
             'controller_name' => 'DashboardController',
         ]);

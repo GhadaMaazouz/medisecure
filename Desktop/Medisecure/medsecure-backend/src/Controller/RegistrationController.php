@@ -23,7 +23,7 @@ class RegistrationController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $user->setEmail(mb_strtolower(trim((string) $user->getEmail())));
-            $user->setRoles([]);
+            $user->setRoles(['ROLE_USER']);
             $user->setPassword($hasher->hashPassword($user, $form->get('plainPassword')->getData()));
             $em->persist($user);
             $em->flush();

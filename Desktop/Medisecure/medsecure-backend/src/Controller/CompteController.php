@@ -23,48 +23,89 @@ class CompteController extends AbstractController
         EntityManagerInterface $em,
         UserPasswordHasherInterface $passwordHasher,
     ): Response {
+        // Réserver cette fonctionnalité aux patients.
+        if (
+            $this->isGranted('ROLE_ADMIN')
+            || $this->isGranted('ROLE_MEDECIN')
+        ) {
+            throw $this->createAccessDeniedException(
+                'Cette fonctionnalité est réservée aux patients.'
+            );
+        }
+
         /** @var User $user */
         $user = $this->getUser();
+
         $form = $this->createFormBuilder($user)
             ->add('email', EmailType::class, [
                 'label' => 'Adresse e-mail',
-                'attr' => ['maxlength' => 180, 'autocomplete' => 'email'],
+                'attr' => [
+                    'maxlength' => 180,
+                    'autocomplete' => 'email',
+                ],
                 'constraints' => [
-                    new Assert\NotBlank(message: 'L\'adresse e-mail est obligatoire.'),
-                    new Assert\Email(message: 'Adresse e-mail invalide.', mode: 'html5'),
+                    new Assert\NotBlank(
+                        message: 'L\'adresse e-mail est obligatoire.'
+                    ),
+                    new Assert\Email(
+                        message: 'Adresse e-mail invalide.',
+                        mode: 'html5'
+                    ),
                     new Assert\Length(max: 180),
                 ],
             ])
             ->add('currentPassword', PasswordType::class, [
                 'label' => 'Mot de passe actuel (requis pour valider la modification)',
                 'mapped' => false,
-                'attr' => ['maxlength' => 4096, 'autocomplete' => 'current-password'],
+                'attr' => [
+                    'maxlength' => 4096,
+                    'autocomplete' => 'current-password',
+                ],
                 'constraints' => [
-                    new Assert\NotBlank(message: 'Veuillez saisir votre mot de passe actuel.'),
+                    new Assert\NotBlank(
+                        message: 'Veuillez saisir votre mot de passe actuel.'
+                    ),
                 ],
             ])
             ->getForm();
+
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
             if ($form->isValid()) {
-                $currentPassword = (string) $form->get('currentPassword')->getData();
+                $currentPassword = (string) $form
+                    ->get('currentPassword')
+                    ->getData();
+
                 if (!$passwordHasher->isPasswordValid($user, $currentPassword)) {
-                    $form->get('currentPassword')->addError(new FormError('Mot de passe actuel incorrect.'));
+                    $form->get('currentPassword')->addError(
+                        new FormError('Mot de passe actuel incorrect.')
+                    );
+
                     $em->refresh($user);
 
-                    return $this->render('compte/index.html.twig', ['form' => $form]);
+                    return $this->render('compte/index.html.twig', [
+                        'form' => $form,
+                    ]);
                 }
 
-                $user->setEmail(mb_strtolower(trim((string) $user->getEmail())));
+                $user->setEmail(
+                    mb_strtolower(trim((string) $user->getEmail()))
+                );
+
                 $em->flush();
+
                 $this->addFlash('success', 'Compte mis à jour.');
 
                 return $this->redirectToRoute('app_compte');
             }
-            $em->refresh($user); // annule la saisie refusée
+
+            // Annuler les modifications si le formulaire est invalide.
+            $em->refresh($user);
         }
 
-        return $this->render('compte/index.html.twig', ['form' => $form]);
+        return $this->render('compte/index.html.twig', [
+            'form' => $form,
+        ]);
     }
 }

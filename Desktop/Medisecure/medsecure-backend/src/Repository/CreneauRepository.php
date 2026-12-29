@@ -20,14 +20,27 @@ class CreneauRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('c')
             ->select('COUNT(c.id)')
-            ->where('c.medecin = :medecin')
             ->andWhere('c.debut < :fin')
             ->andWhere('c.fin > :debut')
-            ->setParameter('medecin', $creneau->getMedecin())
             ->setParameter('debut', $creneau->getDebut())
             ->setParameter('fin', $creneau->getFin());
 
-        // Exclure le créneau actuel lors d'une modification
+        if ($creneau->getMedecinUser() !== null) {
+            // Comparer les créneaux du même compte médecin.
+            // Inclure aussi les anciens créneaux non encore liés à un compte.
+            $qb->andWhere(
+                '(c.medecinUser = :medecinUser OR (c.medecinUser IS NULL AND c.medecin = :medecin))'
+            )
+            ->setParameter('medecinUser', $creneau->getMedecinUser())
+            ->setParameter('medecin', $creneau->getMedecin());
+        } else {
+            // Compatibilité avec les anciens créneaux non associés.
+            $qb->andWhere('c.medecinUser IS NULL')
+               ->andWhere('c.medecin = :medecin')
+               ->setParameter('medecin', $creneau->getMedecin());
+        }
+
+        // Exclure le créneau actuel lors d'une modification.
         if ($creneau->getId() !== null) {
             $qb->andWhere('c.id != :id')
                ->setParameter('id', $creneau->getId());

@@ -1,0 +1,119 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier un médecin - MediSecure{% endblock %}
+
+{% block body %}
+<div class="container-xl py-5">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <div class="text-secondary small mb-2">
+                Administration / Médecins / Modification
+            </div>
+            <h1 class="h3 fw-bold mb-2">Modifier le médecin</h1>
+            <p class="text-secondary mb-0">
+                Mettez à jour les informations personnelles et professionnelles du médecin.
+            </p>
+        </div>
+
+        <a href="{{ path('app_medecin_admin_index') }}"
+           class="btn btn-outline-secondary">
+            ← Retour à la liste
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4 p-lg-5">
+
+            <h2 class="h5 fw-bold mb-1">Informations du compte</h2>
+            <p class="text-secondary small mb-4">
+                Modifiez uniquement les informations nécessaires.
+            </p>
+
+            {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+            <div class="mb-4">
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        {{ form_row(form.prenom, {
+                            'attr': {'class': 'form-control'}
+                        }) }}
+                    </div>
+
+                    <div class="col-md-6">
+                        {{ form_row(form.nom, {
+                            'attr': {'class': 'form-control'}
+                        }) }}
+                    </div>
+
+                    <div class="col-md-6">
+                        {{ form_row(form.dateNaissance, {
+                            'attr': {'class': 'form-control'}
+                        }) }}
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="mb-4">
+	<div class="row">
+                    <div class="col-md-6">
+                        {{ form_row(form.specialite, {
+                            'attr': {'class': 'form-select'}
+                        }) }}
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="mb-4">
+
+
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form_row(form.email, {
+                            'attr': {
+                                'class': 'form-control',
+                                'autocomplete': 'email'
+                            }
+                        }) }}
+                    </div>
+
+                    <div class="col-md-6">
+                        {{ form_row(form.plainPassword, {
+                            'attr': {
+                                'class': 'form-control',
+                                'placeholder': 'Nouveau mot de passe',
+                                'autocomplete': 'new-password'
+                            }
+                        }) }}
+
+                        <div class="form-text">
+                            Laissez ce champ vide pour conserver le mot de passe actuel.
+                            Tout nouveau mot de passe doit contenir au moins 12 caractères.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end flex-wrap gap-2 border-top pt-4">
+                <a href="{{ path('app_medecin_admin_index') }}"
+                   class="btn btn-light border px-4">
+                    Annuler
+                </a>
+
+                <button type="submit" class="btn btn-primary px-4">
+                    Enregistrer les modifications
+                </button>
+            </div>
+
+            {{ form_end(form) }}
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}
